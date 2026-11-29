@@ -1,6 +1,21 @@
 // Translations: ru (default), et, en.
 const I18N = {
   ru: {
+    tapGift: 'Нажми на подарок',
+    quips: [
+      '{name} уже ждёт. А подарок где?',
+      'Подумай, о чём {name} мечтает весь год',
+      'Держи лицо — {name} может что-то заподозрить',
+      'Дней до Нового года: {days}. {name} считает каждый',
+      'Упаковка — половина успеха. Вторая половина — не забыть подарок дома',
+      'Чек сохрани. На всякий случай',
+      'Если {name} спросит — ты ничего не знаешь',
+      'Санта уже записал: {name} — на тебе',
+      'Магазины закрываются, а {name} всё ещё без подарка',
+      'Подумай, чего {name} давно хочет',
+      'Эльфы шепчут: начни сегодня, а не 31 декабря',
+      'Ты справишься. Наверное.',
+    ],
     countdownTitle: 'До Нового года осталось',
     cdDays: 'дней', cdHours: 'часов', cdMinutes: 'минут', cdSeconds: 'секунд',
     happyNY: 'С Новым годом!',
@@ -65,6 +80,21 @@ const I18N = {
   },
 
   et: {
+    tapGift: 'Vajuta kingitusele',
+    quips: [
+      '{name} juba ootab. Aga kus kingitus on?',
+      'Mõtle, millest {name} terve aasta unistab',
+      'Hoia näoilme — {name} võib midagi kahtlustada',
+      'Uue aastani on {days} päeva. {name} loeb neist igaüht',
+      'Pakend on pool edust. Teine pool on kingitust mitte koju unustada',
+      'Hoia tšekk alles. Igaks juhuks',
+      'Kui {name} küsib — sa ei tea midagi',
+      'Jõuluvana pani kirja: {name} on sinu hooles',
+      'Poed sulguvad, aga {name} on ikka veel kingituseta',
+      'Mõtle, mida {name} juba ammu tahab',
+      'Päkapikud sosistavad: alusta täna, mitte 31. detsembril',
+      'Sa saad hakkama. Vist.',
+    ],
     countdownTitle: 'Uue aastani on jäänud',
     cdDays: 'päeva', cdHours: 'tundi', cdMinutes: 'minutit', cdSeconds: 'sekundit',
     happyNY: 'Head uut aastat!',
@@ -129,6 +159,21 @@ const I18N = {
   },
 
   en: {
+    tapGift: 'Tap the gift',
+    quips: [
+      '{name} is already waiting. So where’s the gift?',
+      'Think about what {name} has been dreaming of all year',
+      'Keep a straight face — {name} might suspect something',
+      '{days} days until New Year. {name} is counting every one',
+      'Wrapping is half the battle. The other half is not leaving the gift at home',
+      'Keep the receipt. Just in case',
+      'If {name} asks — you know nothing',
+      'Santa has noted it: {name} is on you',
+      'The shops are closing, and {name} still has no gift',
+      'Think about what {name} has wanted for ages',
+      'The elves whisper: start today, not on December 31st',
+      'You’ve got this. Probably.',
+    ],
     countdownTitle: 'Time left until New Year',
     cdDays: 'days', cdHours: 'hours', cdMinutes: 'minutes', cdSeconds: 'seconds',
     happyNY: 'Happy New Year!',
@@ -228,6 +273,7 @@ function applyI18n() {
   if (document.body.dataset.title) document.title = t(document.body.dataset.title);
   document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
   document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = NY_YEAR));
+  document.querySelectorAll('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
 }

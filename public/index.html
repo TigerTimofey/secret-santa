@@ -73,14 +73,18 @@
 
     <!-- step 3: result -->
     <section class="card center" id="s-result" hidden>
-      <div class="gift open">
-        <div class="gift-glow"></div>
-        <div class="lid"><div class="bow"></div></div>
-        <div class="box"></div>
+      <div class="gift-stage">
+        <div class="quip" id="quip" role="status" hidden></div>
+        <div class="gift open gift-btn" id="gift-done" role="button" tabindex="0" data-i18n-label="tapGift">
+          <div class="gift-glow"></div>
+          <div class="lid"><div class="bow"></div></div>
+          <div class="box"></div>
+        </div>
       </div>
       <p class="result-label" id="result-label"></p>
       <div class="receiver" id="receiver"></div>
       <p class="secret" data-i18n="secret"></p>
+      <p class="tap-hint" id="tap-hint" data-i18n="tapGift"></p>
     </section>
 
     <!-- draw progress -->
@@ -103,6 +107,7 @@
     let picked = null;
     let screen = 's-loading';
     let resultName = null;
+    let resultReceiver = null;
 
     function load() { try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch { return null; } }
     function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(me)); } catch {} }
@@ -207,6 +212,7 @@
     async function showResult(name, receiver, animate) {
       show('s-result');
       resultName = name;
+      resultReceiver = receiver;
       $('result-label').textContent = t('resultLabel', { name });
       const el = $('receiver');
       if (!animate) { el.textContent = receiver; return; }
@@ -275,12 +281,45 @@
     tickCountdown();
     setInterval(tickCountdown, 1000);
 
+    // ---- funny lines when the opened gift is tapped ----
+    let quipIdx = -1;
+    let quipTimer = null;
+    function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+    function quipText(i) {
+      const days = Math.max(0, Math.ceil((new Date(NY_YEAR, 0, 1) - new Date()) / 86400000));
+      return t('quips')[i].replaceAll('{name}', resultReceiver || '').replaceAll('{days}', days);
+    }
+    function showQuip() {
+      const list = t('quips');
+      let i;
+      do i = Math.floor(Math.random() * list.length); while (list.length > 1 && i === quipIdx);
+      quipIdx = i;
+      const el = $('quip');
+      el.textContent = quipText(i);
+      el.hidden = false;
+      el.classList.remove('out');
+      restartAnim(el, 'in');
+      restartAnim($('gift-done'), 'hop');
+      $('tap-hint').hidden = true;
+      clearTimeout(quipTimer);
+      quipTimer = setTimeout(() => {
+        el.classList.add('out');
+        quipTimer = setTimeout(() => (el.hidden = true), 400);
+      }, 5000);
+    }
+    $('gift-done').addEventListener('click', showQuip);
+    $('gift-done').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showQuip(); }
+    });
+
     // re-render dynamic text when the language changes
     addEventListener('langchange', () => {
       renderProgress();
       if (screen === 's-names') renderNames();
       if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: picked });
       if (screen === 's-result' && resultName) $('result-label').textContent = t('resultLabel', { name: resultName });
+      if (quipIdx >= 0 && !$('quip').hidden) $('quip').textContent = quipText(quipIdx);
+      $('gift-done').setAttribute('aria-label', t('tapGift'));
     });
 
     init();
