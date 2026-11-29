@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Тайный Санта — организатор</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07142a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <div class="garland" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <span class="eyebrow">Для организатора</span>
+      <h1>Мастерская</h1>
+      <p class="lead">Список участников и ход жеребьёвки</p>
+    </header>
+
+    <section class="card" id="login">
+      <h2>Вход</h2>
+      <p class="hint">Введите пароль организатора</p>
+      <form id="login-form" class="stack">
+        <input type="password" id="password" autocomplete="current-password" placeholder="Пароль" required>
+        <button class="btn block" type="submit">Войти</button>
+      </form>
+      <div class="msg" id="login-msg" hidden></div>
+    </section>
+
+    <div id="panel" hidden>
+      <section class="card section">
+        <h2>Участники</h2>
+        <p class="hint">По одному имени на строку. Сохранение заново перемешивает пары и сбрасывает все результаты.</p>
+        <textarea id="names" placeholder="Мама&#10;Папа&#10;Бабушка&#10;Дедушка"></textarea>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="save-btn">💾 Сохранить и перемешать</button>
+        </div>
+        <div class="msg" id="panel-msg" hidden></div>
+      </section>
+
+      <section class="card section" id="status-card" hidden>
+        <h2>Кто уже вытянул</h2>
+        <p class="hint">Кто кому дарит, здесь не видно — чтобы сюрприз остался и для вас. «Сбросить» освобождает имя, если человек сменил телефон.</p>
+        <ul class="status-list" id="status"></ul>
+        <div class="row" style="margin-top:16px">
+          <button class="btn ghost" id="copy-btn">🔗 Скопировать ссылку для семьи</button>
+          <button class="btn ghost" id="reshuffle-btn">🔀 Перемешать заново</button>
+        </div>
+      </section>
+
+      <div class="center"><button class="link" id="logout-btn">Выйти</button></div>
+    </div>
+
+    <footer>С наступающим! ✨</footer>
+  </main>
+
+  <script src="/snow.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const PW_KEY = 'secret-santa:admin';
+    let password = '';
+    try { password = sessionStorage.getItem(PW_KEY) || ''; } catch {}
+
+    function msg(el, text, ok) { el.textContent = text || ''; el.hidden = !text; el.classList.toggle('ok', !!ok); }
+
+    async function call(action, extra = {}) {
+      const res = await fetch('/api/admin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, action, ...extra }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Ошибка'), { status: res.status });
+      return data;
+    }
+
+    function render(data) {
+      $('login').hidden = true;
+      $('panel').hidden = false;
+      $('status-card').hidden = !data.ready;
+      if (data.ready && !$('names').value.trim()) $('names').value = data.names.map((n) => n.name).join('\n');
+      const ul = $('status');
+      ul.replaceChildren();
+      for (const { name, drawn } of data.names) {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = name;
+        const right = document.createElement('span');
+        right.className = 'row';
+        right.style.flex = '0 0 auto';
+        right.style.alignItems = 'center';
+        const pill = document.createElement('span');
+        pill.className = 'pill' + (drawn ? ' done' : '');
+        pill.textContent = drawn ? '✅ вытянул(а)' : '⏳ ждём';
+        right.appendChild(pill);
+        if (drawn) {
+          const b = document.createElement('button');
+          b.className = 'link';
+          b.textContent = 'Сбросить';
+          b.onclick = async () => {
+            if (!confirm(`Освободить имя «${name}»? Человек сможет снова открыть свой результат (пара не меняется).`)) return;
+            render(await call('release', { name }));
+          };
+          right.appendChild(b);
+        }
+        li.append(label, right);
+        ul.appendChild(li);
+      }
+    }
+
+    async function login() {
+      try {
+        render(await call('status'));
+        try { sessionStorage.setItem(PW_KEY, password); } catch {}
+      } catch (e) {
+        $('login').hidden = false; $('panel').hidden = true;
+        if (password) msg($('login-msg'), e.message);
+      }
+    }
+
+    $('login-form').onsubmit = (e) => { e.preventDefault(); password = $('password').value; login(); };
+
+    $('save-btn').onclick = async () => {
+      const names = $('names').value;
+      const anyDrawn = [...document.querySelectorAll('.pill.done')].length > 0;
+      if (anyDrawn && !confirm('Кто-то уже вытянул результат. Сохранение перемешает все пары заново. Продолжить?')) return;
+      try { render(await call('save', { names })); msg($('panel-msg'), 'Готово! Пары перемешаны 🎉', true); }
+      catch (e) { msg($('panel-msg'), e.message); }
+    };
+
+    $('reshuffle-btn').onclick = async () => {
+      if (!confirm('Перемешать все пары заново? Все уже вытянутые результаты сбросятся.')) return;
+      try { render(await call('reshuffle')); msg($('panel-msg'), 'Пары перемешаны заново 🔀', true); }
+      catch (e) { msg($('panel-msg'), e.message); }
+    };
+
+    $('copy-btn').onclick = async () => {
+      const url = location.origin + '/';
+      try { await navigator.clipboard.writeText(url); $('copy-btn').textContent = '✅ Скопировано'; }
+      catch { prompt('Ссылка для семьи:', url); }
+      setTimeout(() => ($('copy-btn').textContent = '🔗 Скопировать ссылку для семьи'), 2000);
+    };
+
+    $('logout-btn').onclick = () => { try { sessionStorage.removeItem(PW_KEY); } catch {} location.reload(); };
+
+    if (password) login();
+  </script>
+</body>
+</html>

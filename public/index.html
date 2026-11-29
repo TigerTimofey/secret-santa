@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Тайный Санта</title>
+  <meta name="description" content="Семейная новогодняя жеребьёвка подарков">
+  <meta name="theme-color" content="#07142a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <canvas id="snow"></canvas>
+  <div class="garland" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <span class="eyebrow">Новый год 2027</span>
+      <h1>Тайный Санта</h1>
+      <p class="lead">Узнай, кому ты даришь подарок в этом году</p>
+    </header>
+
+    <!-- загрузка -->
+    <section class="card center" id="s-loading"><p class="hint" style="margin:0">Достаём игрушки с антресолей…</p></section>
+
+    <!-- жеребьёвка не готова -->
+    <section class="card center" id="s-empty" hidden>
+      <h2>Жеребьёвка ещё не началась 🎄</h2>
+      <p class="hint" style="margin:0">Организатор пока не добавил участников. Загляни чуть позже!</p>
+    </section>
+
+    <!-- шаг 1: выбор имени -->
+    <section class="card" id="s-names" hidden>
+      <h2>Кто ты?</h2>
+      <p class="hint">Найди своё имя в списке</p>
+      <div class="names" id="names"></div>
+      <div class="msg" id="names-msg" hidden></div>
+    </section>
+
+    <!-- шаг 2: подтверждение и кнопка -->
+    <section class="card center" id="s-draw" hidden>
+      <h2 id="hello"></h2>
+      <p class="hint">Нажми на кнопку — и судьба выберет, кого ты порадуешь подарком</p>
+      <div class="gift" id="gift">
+        <div class="gift-glow"></div>
+        <div class="bow"></div>
+        <div class="lid"></div>
+        <div class="box"></div>
+      </div>
+      <div class="stack">
+        <button class="btn red block" id="draw-btn">🎲 Кому я дарю подарок?</button>
+        <button class="link" id="back-btn">Это не я — выбрать другое имя</button>
+      </div>
+      <div class="msg" id="draw-msg" hidden></div>
+    </section>
+
+    <!-- шаг 3: результат -->
+    <section class="card center" id="s-result" hidden>
+      <div class="gift open" id="gift-done">
+        <div class="gift-glow"></div>
+        <div class="bow"></div>
+        <div class="lid"></div>
+        <div class="box"></div>
+      </div>
+      <p class="result-label" id="result-label">Ты даришь подарок</p>
+      <div class="receiver" id="receiver"></div>
+      <p class="secret" id="secret">Тссс… это секрет 🤫 Никому не рассказывай!</p>
+    </section>
+
+    <footer>С наступающим! ✨</footer>
+  </main>
+
+  <script src="/snow.js"></script>
+  <script>
+    const LS_KEY = 'secret-santa:v1';
+    const $ = (id) => document.getElementById(id);
+    const screens = ['s-loading', 's-empty', 's-names', 's-draw', 's-result'];
+    let state = null;
+    let me = load() || {};
+    let picked = null;
+
+    function load() { try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch { return null; } }
+    function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(me)); } catch {} }
+    function show(id) { screens.forEach((s) => ($(s).hidden = s !== id)); }
+    function msg(el, text) { el.textContent = text || ''; el.hidden = !text; }
+    function deviceToken() {
+      if (!me.token) {
+        me.token = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)) + '-' + Math.random().toString(36).slice(2);
+        save();
+      }
+      return me.token;
+    }
+
+    async function api(path, body) {
+      const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Что-то пошло не так'), data);
+      return data;
+    }
+
+    async function init() {
+      try { state = await api('/api/state'); }
+      catch (e) { show('s-empty'); $('s-empty').querySelector('.hint').textContent = e.message; return; }
+      if (!state.ready) return show('s-empty');
+
+      // жеребьёвку перезапустили — старый результат больше не актуален
+      if (me.gameId && me.gameId !== state.id) { me = { token: me.token }; save(); }
+
+      if (me.name && me.receiver && state.names.some((n) => n.name === me.name)) {
+        return showResult(me.name, me.receiver, false);
+      }
+      renderNames();
+    }
+
+    function renderNames() {
+      const box = $('names');
+      box.replaceChildren();
+      for (const { name, drawn } of state.names) {
+        const b = document.createElement('button');
+        b.className = 'name-btn';
+        b.textContent = name;
+        if (drawn) {
+          b.disabled = true;
+          const s = document.createElement('small');
+          s.textContent = '🎁 уже участвует';
+          b.appendChild(s);
+        }
+        b.onclick = () => pick(name);
+        box.appendChild(b);
+      }
+      msg($('names-msg'), '');
+      show('s-names');
+    }
+
+    function pick(name) {
+      picked = name;
+      $('hello').textContent = `Привет, ${name}! 👋`;
+      $('gift').className = 'gift';
+      $('draw-btn').disabled = false;
+      $('back-btn').hidden = false;
+      msg($('draw-msg'), '');
+      show('s-draw');
+    }
+
+    $('back-btn').onclick = () => { picked = null; renderNames(); };
+
+    $('draw-btn').onclick = async () => {
+      if (!picked) return;
+      $('draw-btn').disabled = true;
+      $('back-btn').hidden = true;
+      msg($('draw-msg'), '');
+      const gift = $('gift');
+      gift.classList.add('shake');
+      const wait = new Promise((r) => setTimeout(r, 1600));
+      try {
+        const [data] = await Promise.all([api('/api/draw', { name: picked, token: deviceToken(), gameId: state.id }), wait]);
+        me = { token: me.token, name: picked, receiver: data.receiver, gameId: data.gameId };
+        save();
+        gift.classList.remove('shake');
+        gift.classList.add('open');
+        await new Promise((r) => setTimeout(r, 700));
+        showResult(picked, data.receiver, true);
+      } catch (e) {
+        await wait;
+        gift.classList.remove('shake');
+        if (e.reset) { location.reload(); return; }
+        msg($('draw-msg'), e.message);
+        $('back-btn').hidden = false;
+        if (e.message && e.message.includes('уже')) {
+          setTimeout(async () => { state = await api('/api/state').catch(() => state); renderNames(); }, 2200);
+        } else {
+          $('draw-btn').disabled = false;
+        }
+      }
+    };
+
+    async function showResult(name, receiver, animate) {
+      show('s-result');
+      $('result-label').textContent = `${name}, ты даришь подарок`;
+      const el = $('receiver');
+      if (!animate) { el.textContent = receiver; return; }
+
+      // «рулетка» из имён, замедляется и останавливается на получателе
+      const pool = state.names.map((n) => n.name).filter((n) => n !== name);
+      el.classList.add('spin');
+      let delay = 50;
+      while (delay < 320) {
+        el.textContent = pool[Math.floor(Math.random() * pool.length)];
+        await new Promise((r) => setTimeout(r, delay));
+        delay *= 1.12;
+      }
+      el.classList.remove('spin');
+      el.textContent = receiver;
+      el.classList.add('pop');
+      confetti();
+    }
+
+    function confetti() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colors = ['#f3c969', '#ff4d5e', '#5ee08f', '#5ec8ff', '#ffffff'];
+      for (let i = 0; i < 90; i++) {
+        const c = document.createElement('span');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.background = colors[i % colors.length];
+        c.style.borderRadius = i % 3 ? '2px' : '50%';
+        c.style.setProperty('--dx', (Math.random() * 200 - 100) + 'px');
+        c.style.setProperty('--r', (Math.random() * 1080 - 540) + 'deg');
+        c.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+        c.style.animationDelay = Math.random() * 0.6 + 's';
+        document.body.appendChild(c);
+        c.addEventListener('animationend', () => c.remove());
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
