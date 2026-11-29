@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Тайный Санта — организатор</title>
+  <title>Secret Santa — Organizer</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#07142a">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎅</text></svg>">
@@ -18,46 +18,46 @@
 
   <main>
     <header>
-      <span class="eyebrow">Для организатора</span>
-      <h1>Мастерская</h1>
-      <p class="lead">Список участников и ход жеребьёвки</p>
+      <span class="eyebrow">For the organizer</span>
+      <h1>Workshop</h1>
+      <p class="lead">Participants and draw progress</p>
     </header>
 
     <section class="card" id="login">
-      <h2>Вход</h2>
-      <p class="hint">Введите пароль организатора</p>
+      <h2>Sign in</h2>
+      <p class="hint">Enter the organizer password</p>
       <form id="login-form" class="stack">
-        <input type="password" id="password" autocomplete="current-password" placeholder="Пароль" required>
-        <button class="btn block" type="submit">Войти</button>
+        <input type="password" id="password" autocomplete="current-password" placeholder="Password" required>
+        <button class="btn block" type="submit">Sign in</button>
       </form>
       <div class="msg" id="login-msg" hidden></div>
     </section>
 
     <div id="panel" hidden>
       <section class="card section">
-        <h2>Участники</h2>
-        <p class="hint">По одному имени на строку. Сохранение заново перемешивает пары и сбрасывает все результаты.</p>
-        <textarea id="names" placeholder="Мама&#10;Папа&#10;Бабушка&#10;Дедушка"></textarea>
+        <h2>Participants</h2>
+        <p class="hint">One name per line. Saving reshuffles all pairs and clears all results.</p>
+        <textarea id="names" placeholder="Mom&#10;Dad&#10;Grandma&#10;Grandpa"></textarea>
         <div class="row" style="margin-top:14px">
-          <button class="btn" id="save-btn">💾 Сохранить и перемешать</button>
+          <button class="btn" id="save-btn">💾 Save & shuffle</button>
         </div>
         <div class="msg" id="panel-msg" hidden></div>
       </section>
 
       <section class="card section" id="status-card" hidden>
-        <h2>Кто уже вытянул</h2>
-        <p class="hint">Кто кому дарит, здесь не видно — чтобы сюрприз остался и для вас. «Сбросить» освобождает имя, если человек сменил телефон.</p>
+        <h2>Who has drawn</h2>
+        <p class="hint">Who gives to whom is hidden here, so the surprise stays a surprise for you too. “Reset” frees a name if someone switched phones.</p>
         <ul class="status-list" id="status"></ul>
         <div class="row" style="margin-top:16px">
-          <button class="btn ghost" id="copy-btn">🔗 Скопировать ссылку для семьи</button>
-          <button class="btn ghost" id="reshuffle-btn">🔀 Перемешать заново</button>
+          <button class="btn ghost" id="copy-btn">🔗 Copy link for the family</button>
+          <button class="btn ghost" id="reshuffle-btn">🔀 Reshuffle</button>
         </div>
       </section>
 
-      <div class="center"><button class="link" id="logout-btn">Выйти</button></div>
+      <div class="center"><button class="link" id="logout-btn">Sign out</button></div>
     </div>
 
-    <footer>С наступающим! ✨</footer>
+    <footer>Happy New Year! ✨</footer>
   </main>
 
   <script src="/snow.js"></script>
@@ -75,7 +75,7 @@
         body: JSON.stringify({ password, action, ...extra }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw Object.assign(new Error(data.error || 'Ошибка'), { status: res.status });
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Error'), { status: res.status });
       return data;
     }
 
@@ -96,14 +96,14 @@
         right.style.alignItems = 'center';
         const pill = document.createElement('span');
         pill.className = 'pill' + (drawn ? ' done' : '');
-        pill.textContent = drawn ? '✅ вытянул(а)' : '⏳ ждём';
+        pill.textContent = drawn ? '✅ drawn' : '⏳ waiting';
         right.appendChild(pill);
         if (drawn) {
           const b = document.createElement('button');
           b.className = 'link';
-          b.textContent = 'Сбросить';
+          b.textContent = 'Reset';
           b.onclick = async () => {
-            if (!confirm(`Освободить имя «${name}»? Человек сможет снова открыть свой результат (пара не меняется).`)) return;
+            if (!confirm(`Free the name “${name}”? They will be able to open their result again (the pair stays the same).`)) return;
             render(await call('release', { name }));
           };
           right.appendChild(b);
@@ -128,22 +128,22 @@
     $('save-btn').onclick = async () => {
       const names = $('names').value;
       const anyDrawn = [...document.querySelectorAll('.pill.done')].length > 0;
-      if (anyDrawn && !confirm('Кто-то уже вытянул результат. Сохранение перемешает все пары заново. Продолжить?')) return;
-      try { render(await call('save', { names })); msg($('panel-msg'), 'Готово! Пары перемешаны 🎉', true); }
+      if (anyDrawn && !confirm('Someone has already drawn. Saving will reshuffle all pairs. Continue?')) return;
+      try { render(await call('save', { names })); msg($('panel-msg'), 'Done! Pairs shuffled 🎉', true); }
       catch (e) { msg($('panel-msg'), e.message); }
     };
 
     $('reshuffle-btn').onclick = async () => {
-      if (!confirm('Перемешать все пары заново? Все уже вытянутые результаты сбросятся.')) return;
-      try { render(await call('reshuffle')); msg($('panel-msg'), 'Пары перемешаны заново 🔀', true); }
+      if (!confirm('Reshuffle all pairs? All existing results will be cleared.')) return;
+      try { render(await call('reshuffle')); msg($('panel-msg'), 'Pairs reshuffled 🔀', true); }
       catch (e) { msg($('panel-msg'), e.message); }
     };
 
     $('copy-btn').onclick = async () => {
       const url = location.origin + '/';
-      try { await navigator.clipboard.writeText(url); $('copy-btn').textContent = '✅ Скопировано'; }
-      catch { prompt('Ссылка для семьи:', url); }
-      setTimeout(() => ($('copy-btn').textContent = '🔗 Скопировать ссылку для семьи'), 2000);
+      try { await navigator.clipboard.writeText(url); $('copy-btn').textContent = '✅ Copied'; }
+      catch { prompt('Link for the family:', url); }
+      setTimeout(() => ($('copy-btn').textContent = '🔗 Copy link for the family'), 2000);
     };
 
     $('logout-btn').onclick = () => { try { sessionStorage.removeItem(PW_KEY); } catch {} location.reload(); };

@@ -1,32 +1,32 @@
-# 🎁 Тайный Санта
+# 🎁 Secret Santa
 
-Семейная новогодняя жеребьёвка: родственник открывает сайт, выбирает своё имя,
-жмёт кнопку и узнаёт, кому дарит подарок. Никто не дарит сам себе, каждый
-получает ровно один подарок. После жеребьёвки имя закрепляется за устройством —
-другой человек не сможет выбрать его и подсмотреть.
+A family New Year gift-exchange draw: each relative opens the site, picks their
+name, presses the button and finds out who they're giving a gift to. Nobody gets
+themselves, everyone receives exactly one gift. Once drawn, a name is locked to
+that device, so nobody else can pick it and peek.
 
-## Локально
+## Local
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000, админка /admin, пароль: santa
+npm run dev        # http://localhost:3000, admin at /admin, password: santa
 ```
 
-Локально данные лежат в `.data/santa.json`.
+Locally, data is stored in `.data/santa.json`.
 
-## Деплой на Vercel
+## Deploy to Vercel
 
-1. Импортировать репозиторий в Vercel (Framework Preset: **Other**, ничего не менять).
-2. **Storage → Create → Upstash (Redis)** → подключить к проекту.
-   Vercel сам добавит переменные `KV_REST_API_URL` / `KV_REST_API_TOKEN`.
-3. **Settings → Environment Variables** → `ADMIN_PASSWORD` = ваш пароль.
+1. Import the repo into Vercel (Framework Preset: **Other**, no other changes).
+2. **Storage → Create → Upstash (Redis)** → connect it to the project.
+   Vercel adds `KV_REST_API_URL` / `KV_REST_API_TOKEN` automatically.
+3. **Settings → Environment Variables** → `ADMIN_PASSWORD` = your password.
 4. **Redeploy**.
-5. Открыть `/admin`, ввести имена, нажать «Сохранить и перемешать» и разослать ссылку семье.
+5. Open `/admin`, enter names, click "Save & shuffle" and share the link.
 
-## Как устроено
+## Structure
 
-- `public/` — страницы (`index.html` — жеребьёвка, `admin.html` — организатор)
-- `api/state.js` — список имён и кто уже участвовал (без пар)
-- `api/draw.js` — закрепить имя за устройством и вернуть получателя
-- `api/admin.js` — сохранить имена / перемешать / освободить имя (по паролю)
-- `lib/store.js` — Upstash Redis, а без него — локальный файл
+- `public/` — pages (`index.html` — the draw, `admin.html` — organizer)
+- `api/state.js` — names and who has drawn (no pairs)
+- `api/draw.js` — lock a name to a device and return the receiver
+- `api/admin.js` — save names / reshuffle / free a name (password protected)
+- `lib/store.js` — Upstash Redis, or a local file without it

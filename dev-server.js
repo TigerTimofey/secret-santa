@@ -1,4 +1,4 @@
-// Локальный сервер: статика из public/ + функции из api/ (как на Vercel).
+// Local server: static files from public/ + functions from api/ (like Vercel).
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -29,4 +29,4 @@ http.createServer(async (req, res) => {
     res.setHeader('Content-Type', TYPES[path.extname(p)] || 'application/octet-stream');
     res.end(file);
   } catch { res.statusCode = 404; res.end('Not found'); }
-}).listen(PORT, () => console.log(`🎄 http://localhost:${PORT}  (админка: /admin, пароль локально: santa)`));
+}).listen(PORT, () => console.log(`🎄 http://localhost:${PORT}  (admin: /admin, local password: santa)`));

@@ -1,4 +1,4 @@
-// Снег + гирлянда, общие для всех страниц.
+// Snow + garland shared by all pages.
 (() => {
   const g = document.querySelector('.garland');
   if (g) {

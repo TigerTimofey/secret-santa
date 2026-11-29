@@ -31,7 +31,7 @@ body {
 
 #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 
-/* ---------- гирлянда ---------- */
+/* ---------- garland ---------- */
 .garland {
   position: fixed; top: -6px; left: 0; right: 0; height: 56px; z-index: 2;
   display: flex; justify-content: space-around; pointer-events: none;
@@ -53,7 +53,7 @@ body {
 .bulb:nth-child(even) { margin-top: 24px; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; box-shadow: none; } }
 
-/* ---------- раскладка ---------- */
+/* ---------- layout ---------- */
 main {
   position: relative; z-index: 1;
   width: min(560px, 100% - 32px);
@@ -87,7 +87,7 @@ h1 {
 
 [hidden] { display: none !important; }
 
-/* ---------- имена ---------- */
+/* ---------- names ---------- */
 .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .name-btn {
   font: inherit; font-weight: 700; font-size: 16px; color: var(--ice);
@@ -100,7 +100,7 @@ h1 {
 .name-btn:disabled { cursor: not-allowed; opacity: 0.45; }
 .name-btn small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-/* ---------- кнопки ---------- */
+/* ---------- buttons ---------- */
 .btn {
   font: inherit; font-weight: 800; font-size: 17px; letter-spacing: 0.01em;
   border: 0; border-radius: 14px; padding: 16px 22px; cursor: pointer;
@@ -130,7 +130,7 @@ h1 {
 }
 .msg.ok { background: rgba(31, 107, 74, 0.25); border-color: rgba(60, 170, 120, 0.5); }
 
-/* ---------- подарок ---------- */
+/* ---------- gift ---------- */
 .gift { position: relative; width: 170px; height: 170px; margin: 8px auto 22px; }
 .gift .box {
   position: absolute; bottom: 0; left: 15px; width: 140px; height: 104px; border-radius: 8px;
@@ -170,7 +170,7 @@ h1 {
 }
 .gift.open .gift-glow { opacity: 1; transform: translateX(-50%) scale(1); }
 
-/* ---------- результат ---------- */
+/* ---------- result ---------- */
 .result-label { color: var(--muted); font-size: 15px; margin: 0; }
 .receiver {
   font-family: 'Marck Script', cursive; font-size: clamp(48px, 14vw, 72px); line-height: 1.1;
@@ -188,7 +188,7 @@ h1 {
 
 footer { text-align: center; color: rgba(157,179,207,0.6); font-size: 12px; margin-top: 28px; }
 
-/* ---------- админка ---------- */
+/* ---------- admin ---------- */
 textarea, input[type=password], input[type=text] {
   width: 100%; font: inherit; font-size: 16px; color: var(--ice);
   background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;

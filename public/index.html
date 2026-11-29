@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Тайный Санта</title>
-  <meta name="description" content="Семейная новогодняя жеребьёвка подарков">
+  <title>Secret Santa</title>
+  <meta name="description" content="Family New Year gift exchange draw">
   <meta name="theme-color" content="#07142a">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,32 +18,32 @@
 
   <main>
     <header>
-      <span class="eyebrow">Новый год 2027</span>
-      <h1>Тайный Санта</h1>
-      <p class="lead">Узнай, кому ты даришь подарок в этом году</p>
+      <span class="eyebrow">New Year 2027</span>
+      <h1>Secret Santa</h1>
+      <p class="lead">Find out who you’re giving a gift to this year</p>
     </header>
 
-    <!-- загрузка -->
-    <section class="card center" id="s-loading"><p class="hint" style="margin:0">Достаём игрушки с антресолей…</p></section>
+    <!-- loading -->
+    <section class="card center" id="s-loading"><p class="hint" style="margin:0">Unpacking the ornaments…</p></section>
 
-    <!-- жеребьёвка не готова -->
+    <!-- draw not ready -->
     <section class="card center" id="s-empty" hidden>
-      <h2>Жеребьёвка ещё не началась 🎄</h2>
-      <p class="hint" style="margin:0">Организатор пока не добавил участников. Загляни чуть позже!</p>
+      <h2>The draw hasn’t started yet 🎄</h2>
+      <p class="hint" style="margin:0">The organizer hasn’t added participants yet. Check back a bit later!</p>
     </section>
 
-    <!-- шаг 1: выбор имени -->
+    <!-- step 1: pick a name -->
     <section class="card" id="s-names" hidden>
-      <h2>Кто ты?</h2>
-      <p class="hint">Найди своё имя в списке</p>
+      <h2>Who are you?</h2>
+      <p class="hint">Find your name on the list</p>
       <div class="names" id="names"></div>
       <div class="msg" id="names-msg" hidden></div>
     </section>
 
-    <!-- шаг 2: подтверждение и кнопка -->
+    <!-- step 2: confirm and draw -->
     <section class="card center" id="s-draw" hidden>
       <h2 id="hello"></h2>
-      <p class="hint">Нажми на кнопку — и судьба выберет, кого ты порадуешь подарком</p>
+      <p class="hint">Press the button and fate will choose who gets your gift</p>
       <div class="gift" id="gift">
         <div class="gift-glow"></div>
         <div class="bow"></div>
@@ -51,13 +51,13 @@
         <div class="box"></div>
       </div>
       <div class="stack">
-        <button class="btn red block" id="draw-btn">🎲 Кому я дарю подарок?</button>
-        <button class="link" id="back-btn">Это не я — выбрать другое имя</button>
+        <button class="btn red block" id="draw-btn">🎲 Who do I give a gift to?</button>
+        <button class="link" id="back-btn">That’s not me — pick another name</button>
       </div>
       <div class="msg" id="draw-msg" hidden></div>
     </section>
 
-    <!-- шаг 3: результат -->
+    <!-- step 3: result -->
     <section class="card center" id="s-result" hidden>
       <div class="gift open" id="gift-done">
         <div class="gift-glow"></div>
@@ -65,12 +65,12 @@
         <div class="lid"></div>
         <div class="box"></div>
       </div>
-      <p class="result-label" id="result-label">Ты даришь подарок</p>
+      <p class="result-label" id="result-label">You’re giving a gift to</p>
       <div class="receiver" id="receiver"></div>
-      <p class="secret" id="secret">Тссс… это секрет 🤫 Никому не рассказывай!</p>
+      <p class="secret" id="secret">Shhh… it’s a secret 🤫 Don’t tell anyone!</p>
     </section>
 
-    <footer>С наступающим! ✨</footer>
+    <footer>Happy New Year! ✨</footer>
   </main>
 
   <script src="/snow.js"></script>
@@ -97,7 +97,7 @@
     async function api(path, body) {
       const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw Object.assign(new Error(data.error || 'Что-то пошло не так'), data);
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong'), data);
       return data;
     }
 
@@ -106,7 +106,7 @@
       catch (e) { show('s-empty'); $('s-empty').querySelector('.hint').textContent = e.message; return; }
       if (!state.ready) return show('s-empty');
 
-      // жеребьёвку перезапустили — старый результат больше не актуален
+      // the draw was restarted — the old result is no longer valid
       if (me.gameId && me.gameId !== state.id) { me = { token: me.token }; save(); }
 
       if (me.name && me.receiver && state.names.some((n) => n.name === me.name)) {
@@ -125,7 +125,7 @@
         if (drawn) {
           b.disabled = true;
           const s = document.createElement('small');
-          s.textContent = '🎁 уже участвует';
+          s.textContent = '🎁 already drawn';
           b.appendChild(s);
         }
         b.onclick = () => pick(name);
@@ -137,7 +137,7 @@
 
     function pick(name) {
       picked = name;
-      $('hello').textContent = `Привет, ${name}! 👋`;
+      $('hello').textContent = `Hi, ${name}! 👋`;
       $('gift').className = 'gift';
       $('draw-btn').disabled = false;
       $('back-btn').hidden = false;
@@ -169,7 +169,7 @@
         if (e.reset) { location.reload(); return; }
         msg($('draw-msg'), e.message);
         $('back-btn').hidden = false;
-        if (e.message && e.message.includes('уже')) {
+        if (e.taken) {
           setTimeout(async () => { state = await api('/api/state').catch(() => state); renderNames(); }, 2200);
         } else {
           $('draw-btn').disabled = false;
@@ -179,11 +179,11 @@
 
     async function showResult(name, receiver, animate) {
       show('s-result');
-      $('result-label').textContent = `${name}, ты даришь подарок`;
+      $('result-label').textContent = `${name}, you’re giving a gift to`;
       const el = $('receiver');
       if (!animate) { el.textContent = receiver; return; }
 
-      // «рулетка» из имён, замедляется и останавливается на получателе
+      // name "roulette" that slows down and stops on the receiver
       const pool = state.names.map((n) => n.name).filter((n) => n !== name);
       el.classList.add('spin');
       let delay = 50;
