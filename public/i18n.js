@@ -2,12 +2,6 @@
 const I18N = {
   ru: {
     infoBudget: 'Бюджет', infoWhen: 'Когда дарим', infoWhere: 'Где',
-    wishFrom: '{name} пишет своему Санте:',
-    noWish: 'Пока без пожеланий',
-    myWishTitle: 'Твоё пожелание своему Санте',
-    myWishHint: 'Анонимно. Увидит только тот, кто дарит подарок тебе.',
-    wishPlaceholder: 'Например: люблю чай, только не свечи',
-    wishSave: 'Сохранить', wishSaved: 'Сохранено',
     giftReady: 'Я уже купил(а) подарок',
     readyProgress: 'Подарки готовы: {n} из {total}',
     allReady: 'Все подарки готовы!',
@@ -18,7 +12,6 @@ const I18N = {
     exclusionsPlaceholder: 'Мама + Папа',
     settingsTitle: 'Бюджет и праздник',
     settingsHint: 'Видно всем на главной странице. Пары при этом не меняются.',
-    budgetLabel: 'Бюджет', budgetPlaceholder: 'до 30 €',
     dateLabel: 'Дата и время', placeLabel: 'Место', placePlaceholder: 'у бабушки',
     settingsSave: 'Сохранить', settingsSaved: 'Сохранено',
     revealCardTitle: 'Раскрытие на празднике',
@@ -109,12 +102,6 @@ const I18N = {
 
   et: {
     infoBudget: 'Eelarve', infoWhen: 'Millal kingime', infoWhere: 'Kus',
-    wishFrom: '{name} kirjutab oma jõuluvanale:',
-    noWish: 'Soove veel pole',
-    myWishTitle: 'Sinu soov oma jõuluvanale',
-    myWishHint: 'Anonüümne. Näeb ainult see, kes sulle kingituse teeb.',
-    wishPlaceholder: 'Näiteks: armastan teed, ainult mitte küünlaid',
-    wishSave: 'Salvesta', wishSaved: 'Salvestatud',
     giftReady: 'Olen kingituse juba ostnud',
     readyProgress: 'Kingid valmis: {n} / {total}',
     allReady: 'Kõik kingid on valmis!',
@@ -125,7 +112,6 @@ const I18N = {
     exclusionsPlaceholder: 'Ema + Isa',
     settingsTitle: 'Eelarve ja pidu',
     settingsHint: 'Kõigile nähtav avalehel. Paarid seejuures ei muutu.',
-    budgetLabel: 'Eelarve', budgetPlaceholder: 'kuni 30 €',
     dateLabel: 'Kuupäev ja kellaaeg', placeLabel: 'Koht', placePlaceholder: 'vanaema juures',
     settingsSave: 'Salvesta', settingsSaved: 'Salvestatud',
     revealCardTitle: 'Avalikustamine peol',
@@ -216,12 +202,6 @@ const I18N = {
 
   en: {
     infoBudget: 'Budget', infoWhen: 'Gift exchange', infoWhere: 'Where',
-    wishFrom: '{name} writes to their Santa:',
-    noWish: 'No wishes yet',
-    myWishTitle: 'Your wish for your Santa',
-    myWishHint: 'Anonymous. Only the person giving you a gift will see it.',
-    wishPlaceholder: 'For example: I love tea, just no candles',
-    wishSave: 'Save', wishSaved: 'Saved',
     giftReady: 'I’ve already bought the gift',
     readyProgress: 'Gifts ready: {n} of {total}',
     allReady: 'All gifts are ready!',
@@ -232,7 +212,6 @@ const I18N = {
     exclusionsPlaceholder: 'Mom + Dad',
     settingsTitle: 'Budget and party',
     settingsHint: 'Shown to everyone on the main page. Pairs don’t change.',
-    budgetLabel: 'Budget', budgetPlaceholder: 'up to €30',
     dateLabel: 'Date and time', placeLabel: 'Place', placePlaceholder: 'at Grandma’s',
     settingsSave: 'Save', settingsSaved: 'Saved',
     revealCardTitle: 'Reveal at the party',

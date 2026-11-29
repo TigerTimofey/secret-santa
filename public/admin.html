@@ -62,9 +62,8 @@
         <h2 data-i18n="settingsTitle"></h2>
         <p class="hint" data-i18n="settingsHint"></p>
         <div class="form-grid">
-          <label><span data-i18n="budgetLabel"></span><input type="text" id="set-budget" maxlength="40" data-i18n-ph="budgetPlaceholder"></label>
           <label><span data-i18n="dateLabel"></span><input type="datetime-local" id="set-date"></label>
-          <label class="wide"><span data-i18n="placeLabel"></span><input type="text" id="set-place" maxlength="80" data-i18n-ph="placePlaceholder"></label>
+          <label><span data-i18n="placeLabel"></span><input type="text" id="set-place" maxlength="80" data-i18n-ph="placePlaceholder"></label>
         </div>
         <div class="row-end">
           <span class="saved" id="settings-saved" hidden data-i18n="settingsSaved"></span>
@@ -126,7 +125,6 @@
       if (data.ready && !$('exclusions').value.trim()) $('exclusions').value = (data.exclusions || []).map((p) => p.join(' + ')).join('\n');
       const st = data.settings || {};
       if (!settingsTouched) {
-        $('set-budget').value = st.budget || '';
         $('set-date').value = st.date || '';
         $('set-place').value = st.place || '';
       }
@@ -204,10 +202,10 @@
     };
 
     let settingsTouched = false;
-    ['set-budget', 'set-date', 'set-place'].forEach((id) => $(id).addEventListener('input', () => (settingsTouched = true)));
+    ['set-date', 'set-place'].forEach((id) => $(id).addEventListener('input', () => (settingsTouched = true)));
     $('settings-btn').onclick = async () => {
       try {
-        const data = await call('settings', { settings: { budget: $('set-budget').value, date: $('set-date').value, place: $('set-place').value } });
+        const data = await call('settings', { settings: { date: $('set-date').value, place: $('set-place').value } });
         settingsTouched = false;
         render(data);
         msg($('settings-msg'), '');

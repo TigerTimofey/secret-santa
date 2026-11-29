@@ -90,20 +90,7 @@
       <p class="tap-hint" id="tap-hint" data-i18n="tapGift"></p>
 
       <div class="extras" id="extras" hidden>
-        <div class="wish-box">
-          <p class="wish-label" id="wish-from"></p>
-          <p class="wish-text" id="wish-text"></p>
-        </div>
         <label class="check"><input type="checkbox" id="ready-box"><span class="check-mark" aria-hidden="true"></span><span data-i18n="giftReady"></span></label>
-        <div class="my-wish">
-          <p class="field-title" data-i18n="myWishTitle"></p>
-          <p class="hint" data-i18n="myWishHint"></p>
-          <textarea id="my-wish" maxlength="300" rows="3" data-i18n-ph="wishPlaceholder"></textarea>
-          <div class="row-end">
-            <span class="saved" id="wish-saved" hidden data-i18n="wishSaved"></span>
-            <button class="btn ghost" id="wish-save" data-i18n="wishSave"></button>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -313,6 +300,7 @@
 
     // ---- budget / date / place ----
     const LOCALES = { ru: 'ru-RU', et: 'et-EE', en: 'en-GB' };
+    const BUDGET = '120–150 €';
     function formatDate(v) {
       const d = new Date(v);
       if (isNaN(d)) return v;
@@ -320,7 +308,7 @@
     }
     function renderInfo() {
       const s = (state && state.settings) || {};
-      const items = [['infoBudget', s.budget], ['infoWhen', s.date && formatDate(s.date)], ['infoWhere', s.place]].filter(([, v]) => v);
+      const items = [['infoBudget', BUDGET], ['infoWhen', s.date && formatDate(s.date)], ['infoWhere', s.place]].filter(([, v]) => v);
       const grid = $('info-grid');
       grid.replaceChildren();
       for (const [key, value] of items) {
@@ -334,7 +322,7 @@
       $('info').hidden = items.length === 0;
     }
 
-    // ---- my wish + gift ready (needs this device's token) ----
+    // ---- gift ready (needs this device's token) ----
     let meData = null;
     async function loadMe(action = 'get', extra = {}) {
       if (!me.token || !me.name) return;
@@ -347,13 +335,9 @@
       }
       return meData;
     }
-    function renderMe(keepText) {
+    function renderMe() {
       if (!meData) return;
       $('extras').hidden = false;
-      $('wish-from').textContent = t('wishFrom', { name: displayName(meData.receiver) });
-      $('wish-text').textContent = meData.receiverWish || t('noWish');
-      $('wish-text').classList.toggle('empty', !meData.receiverWish);
-      if (!keepText && document.activeElement !== $('my-wish')) $('my-wish').value = meData.myWish;
       $('ready-box').checked = meData.ready;
     }
     $('ready-box').addEventListener('change', async (e) => {
@@ -361,14 +345,6 @@
       const mine = state.names.find((n) => n.name === me.name);
       if (mine) { mine.ready = value; renderProgress(); }
       await loadMe('ready', { value });
-    });
-    $('wish-save').addEventListener('click', async () => {
-      $('wish-save').disabled = true;
-      const ok = await loadMe('wish', { text: $('my-wish').value });
-      $('wish-save').disabled = false;
-      if (!ok) return;
-      $('wish-saved').hidden = false;
-      setTimeout(() => ($('wish-saved').hidden = true), 2000);
     });
 
     // ---- reveal at the party ----
@@ -488,7 +464,7 @@
     addEventListener('langchange', () => {
       renderProgress();
       renderInfo();
-      renderMe(true);
+      renderMe();
       if (screen === 's-reveal') renderReveal(false);
       if (screen === 's-names') renderNames();
       if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: displayName(picked) });

@@ -441,15 +441,9 @@ main { padding-bottom: 150px; }
 .progress-head.second { margin-top: 16px; }
 .bar.green span { background: repeating-linear-gradient(-45deg, #2f9e6b 0 10px, #e9fff3 10px 20px); background-size: 28px 28px; }
 
-/* ---------- result extras: wish + gift ready ---------- */
-.extras { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: left; display: grid; gap: 18px; }
-.wish-box { padding: 14px 16px; border-radius: 14px; background: rgba(243, 201, 105, 0.08); border: 1px solid var(--line); }
-.wish-label { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.wish-text { margin: 0; font-size: 16px; font-weight: 700; white-space: pre-line; overflow-wrap: anywhere; }
-.wish-text.empty { font-weight: 600; color: var(--muted); font-style: italic; }
+/* ---------- result extras: gift ready ---------- */
+.extras { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: center; }
 .field-title { margin: 0 0 4px; font-weight: 800; }
-.my-wish .hint { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
-.my-wish textarea { min-height: 84px; }
 .row-end { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 10px; }
 .saved { color: #9fe3c0; font-size: 14px; font-weight: 700; }
 
@@ -494,7 +488,6 @@ main { padding-bottom: 150px; }
 textarea.short { min-height: 90px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .form-grid label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: var(--muted); min-width: 0; }
-.form-grid .wide { grid-column: 1 / -1; }
 .form-grid input { min-width: 0; color-scheme: dark; }
 #revealed-pill { display: inline-block; margin: 0; }
 @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }

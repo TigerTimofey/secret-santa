@@ -51,7 +51,7 @@ export default async function handler(req, res) {
     } else if (action === 'settings') {
       const s = settings || {};
       const str = (x, max) => String(x || '').trim().slice(0, max);
-      await saveSettings({ budget: str(s.budget, 40), date: str(s.date, 20), place: str(s.place, 80) });
+      await saveSettings({ date: str(s.date, 20), place: str(s.place, 80) });
     } else if (action === 'reveal') {
       if (!(await getGame())) throw fail(400, 'add_names_first', 'Add names first');
       await saveSettings({ revealed: Boolean(value) });

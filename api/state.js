@@ -11,7 +11,7 @@ export default async function handler(req, res) {
       ready: true,
       id: game.id,
       labels: game.labels || {},
-      settings: { budget: settings.budget || '', date: settings.date || '', place: settings.place || '', revealed: Boolean(settings.revealed) },
+      settings: { date: settings.date || '', place: settings.place || '', revealed: Boolean(settings.revealed) },
       names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]), ready: Boolean(ready[name]) })),
       // pairs leave the server only after the organizer reveals them
       reveal: settings.revealed ? revealOrder(game) : undefined,
