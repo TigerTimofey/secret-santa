@@ -224,12 +224,12 @@ main {
 footer { text-align: center; color: rgba(157,179,207,0.6); font-size: 12px; margin-top: 28px; }
 
 /* ---------- admin ---------- */
-textarea, input[type=password], input[type=text], input[type=datetime-local] {
+textarea, select, input[type=password], input[type=text], input[type=datetime-local] {
   width: 100%; font: inherit; font-size: 16px; color: var(--ice);
   background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px;
   padding: 12px 14px; outline: none;
 }
-textarea:focus, input:focus { border-color: var(--gold); }
+textarea:focus, select:focus, input:focus { border-color: var(--gold); }
 textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
 .row > * { flex: 1 1 auto; }
@@ -529,3 +529,30 @@ textarea.short { min-height: 90px; }
 .form-grid input { min-width: 0; color-scheme: dark; }
 #revealed-pill { display: inline-block; margin: 0; }
 @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
+
+/* ---------- exclusions: pair picker ---------- */
+.pair-picker { display: grid; grid-template-columns: 1fr auto 1fr auto; gap: 10px; align-items: center; }
+.pair-picker select { color-scheme: dark; cursor: pointer; min-width: 0; }
+.pair-plus { font-weight: 800; color: var(--gold); }
+.pair-picker .btn { padding: 12px 16px; }
+.pair-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.pair-list:empty { display: none; }
+.pair-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 99px;
+  background: rgba(243, 201, 105, 0.12); border: 1px solid var(--line); font-weight: 700;
+}
+.pair-x {
+  width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer; font: inherit; font-size: 16px; line-height: 1;
+  color: var(--ice); background: rgba(255, 255, 255, 0.1);
+}
+.pair-x:hover { background: rgba(224, 72, 90, 0.6); }
+@media (max-width: 480px) {
+  .pair-picker { grid-template-columns: 1fr auto 1fr; }
+  .pair-picker .btn { grid-column: 1 / -1; }
+}
+
+/* ---------- admin spacing ---------- */
+.field-title { margin: 0 0 10px; font-weight: 800; }
+.row-end { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 22px; }
+.saved { color: #9fe3c0; font-size: 14px; font-weight: 700; }
+.section h2 + .form-grid, .section h2 + textarea { margin-top: 14px; }

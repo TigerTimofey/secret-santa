@@ -37,12 +37,16 @@
     <div id="panel" hidden>
       <section class="card section">
         <h2 data-i18n="participants"></h2>
-        <p class="hint" data-i18n="participantsHint"></p>
         <textarea id="names" data-i18n-ph="namesPlaceholder"></textarea>
         <p class="field-title" style="margin-top:18px" data-i18n="exclusionsTitle"></p>
-        <p class="hint" data-i18n="exclusionsHint"></p>
-        <textarea id="exclusions" class="short" data-i18n-ph="exclusionsPlaceholder"></textarea>
-        <div class="row" style="margin-top:14px">
+        <div class="pair-picker">
+          <select id="ex-a" aria-label="1"></select>
+          <span class="pair-plus">+</span>
+          <select id="ex-b" aria-label="2"></select>
+          <button class="btn ghost" id="ex-add" type="button" data-i18n="exAdd"></button>
+        </div>
+        <div class="pair-list" id="ex-list"></div>
+        <div class="row" style="margin-top:24px">
           <button class="btn" id="save-btn" data-i18n="save"></button>
         </div>
         <div class="msg" id="panel-msg" hidden></div>
@@ -50,7 +54,6 @@
 
       <section class="card section" id="status-card" hidden>
         <h2 data-i18n="whoDrawn"></h2>
-        <p class="hint" data-i18n="whoDrawnHint"></p>
         <ul class="status-list" id="status"></ul>
         <div class="row" style="margin-top:16px">
           <button class="btn ghost" id="copy-btn" data-i18n="copy"></button>
@@ -60,7 +63,6 @@
 
       <section class="card section">
         <h2 data-i18n="settingsTitle"></h2>
-        <p class="hint" data-i18n="settingsHint"></p>
         <div class="form-grid">
           <label><span data-i18n="dateLabel"></span><input type="datetime-local" id="set-date"></label>
           <label><span data-i18n="placeLabel"></span><input type="text" id="set-place" maxlength="80" data-i18n-ph="placePlaceholder"></label>
@@ -122,7 +124,8 @@
       $('panel').hidden = false;
       $('status-card').hidden = !data.ready;
       if (data.ready && !$('names').value.trim()) $('names').value = data.names.map((n) => nameLine(n.name, data.labels)).join('\n');
-      if (data.ready && !$('exclusions').value.trim()) $('exclusions').value = (data.exclusions || []).map((p) => p.join(' + ')).join('\n');
+      if (!exclTouched) excl = (data.exclusions || []).map((p) => [...p]);
+      renderPicker();
       const st = data.settings || {};
       if (!settingsTouched) {
         $('set-date').value = st.date || '';
@@ -178,7 +181,11 @@
       const names = $('names').value;
       const anyDrawn = last && last.names.some((n) => n.drawn);
       if (anyDrawn && !confirm(t('confirmSaveDrawn'))) return;
-      try { render(await call('save', { names, exclusions: $('exclusions').value })); msg($('panel-msg'), t('saved'), true); }
+      try {
+        render(await call('save', { names, exclusions: excl.map((p) => p.join(' + ')).join('\n') }));
+        exclTouched = false;
+        msg($('panel-msg'), t('saved'), true);
+      }
       catch (e) { msg($('panel-msg'), errText(e)); }
     };
 
@@ -194,6 +201,55 @@
       catch { prompt(t('linkPrompt'), url); }
       setTimeout(() => ($('copy-btn').textContent = t('copy')), 2000);
     };
+
+    // ---- "don't draw each other": pick two names, no typing ----
+    let excl = [];
+    let exclTouched = false;
+    const currentNames = () => [...new Set($('names').value.split('\n').map((l) => l.split('|')[0].trim().replace(/\s+/g, ' ')).filter(Boolean))];
+    function fillSelect(sel, names) {
+      const keep = sel.value;
+      sel.replaceChildren(new Option(t('exChoose'), ''));
+      for (const n of names) sel.appendChild(new Option(n, n));
+      sel.value = names.includes(keep) ? keep : '';
+    }
+    function renderPicker() {
+      const names = currentNames();
+      excl = excl.filter(([a, b]) => names.includes(a) && names.includes(b));
+      fillSelect($('ex-a'), names);
+      fillSelect($('ex-b'), names);
+      updateAdd();
+      const list = $('ex-list');
+      list.replaceChildren();
+      excl.forEach(([a, b], i) => {
+        const chip = document.createElement('span');
+        chip.className = 'pair-chip';
+        chip.textContent = `${a} + ${b}`;
+        const x = document.createElement('button');
+        x.type = 'button';
+        x.className = 'pair-x';
+        x.setAttribute('aria-label', '×');
+        x.textContent = '×';
+        x.onclick = () => { excl.splice(i, 1); exclTouched = true; renderPicker(); };
+        chip.appendChild(x);
+        list.appendChild(chip);
+      });
+    }
+    const pairExists = (a, b) => excl.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    function updateAdd() {
+      const a = $('ex-a').value, b = $('ex-b').value;
+      $('ex-add').disabled = !a || !b || a === b || pairExists(a, b);
+    }
+    $('ex-a').addEventListener('change', updateAdd);
+    $('ex-b').addEventListener('change', updateAdd);
+    $('ex-add').onclick = () => {
+      const a = $('ex-a').value, b = $('ex-b').value;
+      if (!a || !b || a === b || pairExists(a, b)) return;
+      excl.push([a, b]);
+      exclTouched = true;
+      $('ex-a').value = ''; $('ex-b').value = '';
+      renderPicker();
+    };
+    $('names').addEventListener('input', renderPicker);
 
     let settingsTouched = false;
     ['set-date', 'set-place'].forEach((id) => $(id).addEventListener('input', () => (settingsTouched = true)));
@@ -218,7 +274,8 @@
 
     $('logout-btn').onclick = () => { try { sessionStorage.removeItem(PW_KEY); } catch {} location.reload(); };
 
-    addEventListener('langchange', () => { if (last) render(last); msg($('panel-msg'), ''); msg($('login-msg'), ''); });
+    addEventListener('langchange', () => {
+      renderPicker(); if (last) render(last); msg($('panel-msg'), ''); msg($('login-msg'), ''); });
 
     if (password) login();
   </script>
