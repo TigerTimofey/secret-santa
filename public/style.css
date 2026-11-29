@@ -419,9 +419,11 @@ main { padding-bottom: 150px; }
   .quip { --qx: 0; left: calc(50% + 80px); max-width: 180px; text-align: left; }
   .quip::after { left: -6px; bottom: 18px; transform: rotate(45deg); }
 }
-/* narrow screens: bubble takes its own space above the gift, covering nothing */
+/* narrow screens: bubble floats above the bow */
 @media (max-width: 599px) {
-  .quip { --qx: 0; position: relative; left: auto; bottom: auto; margin: 0 auto -14px; font-size: 15px; padding: 10px 14px; }
+  /* room above the gift is reserved, so the bubble floats there without moving anything */
+  .gift-stage { padding-top: 72px; }
+  .quip { bottom: calc(100% - 46px); font-size: 15px; padding: 10px 14px; }
 }
 .tap-hint {
   margin: 14px 0 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
