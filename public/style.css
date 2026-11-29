@@ -437,30 +437,6 @@ main { padding-bottom: 150px; }
 .info-item dt { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .info-item dd { margin: 4px 0 0; font-size: 17px; font-weight: 800; color: var(--gold); overflow-wrap: anywhere; }
 
-/* ---------- second progress bar ---------- */
-.progress-head.second { margin-top: 16px; }
-.bar.green span { background: repeating-linear-gradient(-45deg, #2f9e6b 0 10px, #e9fff3 10px 20px); background-size: 28px 28px; }
-
-/* ---------- result extras: gift ready ---------- */
-.extras { margin-top: 24px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: center; }
-.field-title { margin: 0 0 4px; font-weight: 800; }
-.row-end { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 10px; }
-.saved { color: #9fe3c0; font-size: 14px; font-weight: 700; }
-
-.check { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; user-select: none; }
-.check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.check-mark {
-  flex: none; width: 26px; height: 26px; border-radius: 8px; position: relative;
-  border: 2px solid var(--line); background: rgba(0, 0, 0, 0.25); transition: background .15s, border-color .15s;
-}
-.check-mark::after {
-  content: ''; position: absolute; left: 7px; top: 2px; width: 7px; height: 13px;
-  border: solid #10331f; border-width: 0 3px 3px 0; transform: rotate(45deg) scale(0); transition: transform .2s cubic-bezier(.3,1.6,.5,1);
-}
-.check input:checked + .check-mark { background: #5ee08f; border-color: #5ee08f; }
-.check input:checked + .check-mark::after { transform: rotate(45deg) scale(1); }
-.check input:focus-visible + .check-mark { outline: 2px solid var(--gold); outline-offset: 3px; }
-
 /* ---------- reveal ---------- */
 .rv-stage { margin: 18px 0 8px; padding: 22px 12px; border-radius: 18px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--line); }
 .rv-stage.flip { animation: flip .55s cubic-bezier(.3,1.4,.5,1); }

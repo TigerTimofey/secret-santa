@@ -134,7 +134,7 @@
       $('hide-btn').hidden = !st.revealed;
       const ul = $('status');
       ul.replaceChildren();
-      for (const { name, drawn, ready } of data.names) {
+      for (const { name, drawn } of data.names) {
         const li = document.createElement('li');
         const label = document.createElement('span');
         label.textContent = displayName(name);
@@ -146,12 +146,6 @@
         pill.className = 'pill' + (drawn ? ' done' : '');
         pill.textContent = drawn ? t('drawn') : t('waiting');
         right.appendChild(pill);
-        if (ready) {
-          const rp = document.createElement('span');
-          rp.className = 'pill done';
-          rp.textContent = t('readyPill');
-          right.appendChild(rp);
-        }
         if (drawn) {
           const b = document.createElement('button');
           b.className = 'link';

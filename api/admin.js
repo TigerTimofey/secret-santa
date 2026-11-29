@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { getGame, saveGame, getClaims, getHash, getSettings, saveSettings, release, READY } from '../lib/store.js';
+import { getGame, saveGame, getClaims, getSettings, saveSettings, release } from '../lib/store.js';
 import { makeGame, parseNames, parseExclusions } from '../lib/draw.js';
 
 function checkPassword(given) {
@@ -15,14 +15,14 @@ const fail = (status, code, error) => Object.assign(new Error(error), { status, 
 async function status() {
   const [game, settings] = await Promise.all([getGame(), getSettings()]);
   if (!game) return { ready: false, names: [], settings };
-  const [claims, ready] = await Promise.all([getClaims(), getHash(READY)]);
+  const claims = await getClaims();
   return {
     ready: true,
     createdAt: game.createdAt,
     labels: game.labels || {},
     exclusions: game.exclusions || [],
     settings,
-    names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]), ready: Boolean(ready[name]) })),
+    names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]) })),
   };
 }
 

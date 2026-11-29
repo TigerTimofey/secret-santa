@@ -1,18 +1,18 @@
-import { getGame, getClaims, getHash, getSettings, READY } from '../lib/store.js';
+import { getGame, getClaims, getSettings } from '../lib/store.js';
 import { revealOrder } from '../lib/draw.js';
 
 export default async function handler(req, res) {
   try {
     const [game, settings] = await Promise.all([getGame(), getSettings()]);
     if (!game) return res.status(200).json({ ready: false, settings });
-    const [claims, ready] = await Promise.all([getClaims(), getHash(READY)]);
+    const claims = await getClaims();
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({
       ready: true,
       id: game.id,
       labels: game.labels || {},
       settings: { date: settings.date || '', place: settings.place || '', revealed: Boolean(settings.revealed) },
-      names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]), ready: Boolean(ready[name]) })),
+      names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]) })),
       // pairs leave the server only after the organizer reveals them
       reveal: settings.revealed ? revealOrder(game) : undefined,
     });

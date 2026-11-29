@@ -2,9 +2,6 @@
 const I18N = {
   ru: {
     infoBudget: 'Бюджет', infoWhen: 'Когда дарим', infoWhere: 'Где',
-    giftReady: 'Я уже купил(а) подарок',
-    readyProgress: 'Подарки готовы: {n} из {total}',
-    allReady: 'Все подарки готовы!',
     revealTitle: 'Кто чей Санта', revealGives: 'дарит',
     revealNext: 'Дальше', revealPrev: 'Назад', revealAll: 'Показать всех', revealHint: 'Пробел или стрелка — следующий',
     exclusionsTitle: 'Не дарят друг другу',
@@ -18,10 +15,8 @@ const I18N = {
     revealCardHint: 'После раскрытия на главной странице все увидят, кто чей Санта. Удобно вывести на телевизор.',
     revealBtn: 'Раскрыть всем', hideBtn: 'Скрыть снова', revealedNow: 'Сейчас раскрыто',
     confirmReveal: 'Раскрыть, кто чей Санта? Это увидят все на сайте.',
-    readyPill: 'подарок готов',
     'err.bad_exclusion': 'В исключениях есть имя, которого нет в списке участников',
     'err.impossible': 'С такими исключениями пары составить нельзя',
-    'err.not_yours': 'Нет доступа к этому имени',
     tapGift: 'Нажми на подарок',
     quips: [
       '{name} уже ждёт. А подарок где?',
@@ -102,9 +97,6 @@ const I18N = {
 
   et: {
     infoBudget: 'Eelarve', infoWhen: 'Millal kingime', infoWhere: 'Kus',
-    giftReady: 'Olen kingituse juba ostnud',
-    readyProgress: 'Kingid valmis: {n} / {total}',
-    allReady: 'Kõik kingid on valmis!',
     revealTitle: 'Kes on kelle jõuluvana', revealGives: 'kingib',
     revealNext: 'Edasi', revealPrev: 'Tagasi', revealAll: 'Näita kõiki', revealHint: 'Tühik või nool — järgmine',
     exclusionsTitle: 'Ei kingi teineteisele',
@@ -118,10 +110,8 @@ const I18N = {
     revealCardHint: 'Pärast avalikustamist näevad kõik avalehel, kes on kelle jõuluvana. Mugav näidata teleris.',
     revealBtn: 'Avalikusta kõigile', hideBtn: 'Peida uuesti', revealedNow: 'Praegu avalikustatud',
     confirmReveal: 'Kas avalikustada, kes on kelle jõuluvana? Seda näevad kõik.',
-    readyPill: 'kingitus valmis',
     'err.bad_exclusion': 'Eranditest leiti nimi, mida osalejate seas pole',
     'err.impossible': 'Selliste eranditega ei saa paare moodustada',
-    'err.not_yours': 'Sellele nimele pole ligipääsu',
     tapGift: 'Vajuta kingitusele',
     quips: [
       '{name} juba ootab. Aga kus kingitus on?',
@@ -202,9 +192,6 @@ const I18N = {
 
   en: {
     infoBudget: 'Budget', infoWhen: 'Gift exchange', infoWhere: 'Where',
-    giftReady: 'I’ve already bought the gift',
-    readyProgress: 'Gifts ready: {n} of {total}',
-    allReady: 'All gifts are ready!',
     revealTitle: 'Who was whose Santa', revealGives: 'gives to',
     revealNext: 'Next', revealPrev: 'Back', revealAll: 'Show all', revealHint: 'Space or arrow — next',
     exclusionsTitle: 'Don’t draw each other',
@@ -218,10 +205,8 @@ const I18N = {
     revealCardHint: 'After the reveal, everyone sees on the main page who was whose Santa. Handy on a TV.',
     revealBtn: 'Reveal to everyone', hideBtn: 'Hide again', revealedNow: 'Revealed now',
     confirmReveal: 'Reveal who was whose Santa? Everyone on the site will see it.',
-    readyPill: 'gift ready',
     'err.bad_exclusion': 'An exclusion uses a name that is not in the list',
     'err.impossible': 'Pairs can’t be made with these exclusions',
-    'err.not_yours': 'No access to this name',
     tapGift: 'Tap the gift',
     quips: [
       '{name} is already waiting. So where’s the gift?',

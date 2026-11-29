@@ -88,10 +88,6 @@
       <div class="receiver" id="receiver"></div>
       <p class="secret" data-i18n="secret"></p>
       <p class="tap-hint" id="tap-hint" data-i18n="tapGift"></p>
-
-      <div class="extras" id="extras" hidden>
-        <label class="check"><input type="checkbox" id="ready-box"><span class="check-mark" aria-hidden="true"></span><span data-i18n="giftReady"></span></label>
-      </div>
     </section>
 
     <!-- reveal at the party -->
@@ -116,8 +112,6 @@
     <section class="card progress" id="progress" hidden>
       <div class="progress-head"><span id="progress-text"></span><span class="pct" id="progress-pct"></span></div>
       <div class="bar"><span id="progress-bar"></span></div>
-      <div class="progress-head second"><span id="ready-text"></span><span class="pct" id="ready-pct"></span></div>
-      <div class="bar green"><span id="ready-bar"></span></div>
     </section>
 
     <footer data-i18n="footer"></footer>
@@ -244,7 +238,6 @@
       resultName = name;
       resultReceiver = receiver;
       $('result-label').textContent = t('resultLabel', { name: displayName(name) });
-      loadMe();
       const el = $('receiver');
       if (!animate) { el.textContent = displayName(receiver); return; }
 
@@ -289,13 +282,7 @@
       $('progress').hidden = false;
       $('progress-text').textContent = n === total ? t('allDrawn') : t('progress', { n, total });
       $('progress-pct').textContent = Math.round((n / total) * 100) + '%';
-      const r = state.names.filter((x) => x.ready).length;
-      $('ready-text').textContent = r === total ? t('allReady') : t('readyProgress', { n: r, total });
-      $('ready-pct').textContent = Math.round((r / total) * 100) + '%';
-      requestAnimationFrame(() => {
-        $('progress-bar').style.width = (n / total) * 100 + '%';
-        $('ready-bar').style.width = (r / total) * 100 + '%';
-      });
+      requestAnimationFrame(() => ($('progress-bar').style.width = (n / total) * 100 + '%'));
     }
 
     // ---- budget / date / place ----
@@ -321,31 +308,6 @@
       }
       $('info').hidden = items.length === 0;
     }
-
-    // ---- gift ready (needs this device's token) ----
-    let meData = null;
-    async function loadMe(action = 'get', extra = {}) {
-      if (!me.token || !me.name) return;
-      try {
-        meData = await api('/api/me', { name: me.name, token: me.token, gameId: state.id, action, ...extra });
-        renderMe();
-      } catch (e) {
-        if (e.code === 'restarted') location.reload();
-        $('extras').hidden = true;
-      }
-      return meData;
-    }
-    function renderMe() {
-      if (!meData) return;
-      $('extras').hidden = false;
-      $('ready-box').checked = meData.ready;
-    }
-    $('ready-box').addEventListener('change', async (e) => {
-      const value = e.target.checked;
-      const mine = state.names.find((n) => n.name === me.name);
-      if (mine) { mine.ready = value; renderProgress(); }
-      await loadMe('ready', { value });
-    });
 
     // ---- reveal at the party ----
     let rvIdx = 0;
@@ -406,7 +368,6 @@
       if (screen === 's-reveal') { location.reload(); return; }
       renderProgress();
       if (screen === 's-names') renderNames();
-      if (screen === 's-result') loadMe();
     }, 30000);
 
     // ---- countdown ----
@@ -464,7 +425,6 @@
     addEventListener('langchange', () => {
       renderProgress();
       renderInfo();
-      renderMe();
       if (screen === 's-reveal') renderReveal(false);
       if (screen === 's-names') renderNames();
       if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: displayName(picked) });
