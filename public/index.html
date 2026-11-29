@@ -132,6 +132,7 @@
       try { state = await api('/api/state'); }
       catch (e) { show('s-empty'); $('empty-text').textContent = errText(e); return; }
       if (!state.ready) return show('s-empty');
+      setNameLabels(state.labels);
       renderProgress();
 
       // the draw was restarted — the old result is no longer valid
@@ -150,7 +151,7 @@
       for (const { name, drawn } of state.names) {
         const b = document.createElement('button');
         b.className = 'name-btn';
-        b.textContent = name;
+        b.textContent = displayName(name);
         if (drawn) {
           b.disabled = true;
           const s = document.createElement('small');
@@ -166,7 +167,7 @@
 
     function pick(name) {
       picked = name;
-      $('hello').textContent = t('hello', { name });
+      $('hello').textContent = t('hello', { name: displayName(name) });
       $('gift').className = 'gift';
       $('draw-btn').disabled = false;
       $('back-btn').hidden = false;
@@ -202,7 +203,7 @@
         msg($('draw-msg'), errText(e));
         $('back-btn').hidden = false;
         if (e.code === 'taken') {
-          setTimeout(async () => { state = await api('/api/state').catch(() => state); renderNames(); }, 2200);
+          setTimeout(async () => { state = await api('/api/state').catch(() => state); setNameLabels(state.labels); renderNames(); }, 2200);
         } else {
           $('draw-btn').disabled = false;
         }
@@ -213,12 +214,12 @@
       show('s-result');
       resultName = name;
       resultReceiver = receiver;
-      $('result-label').textContent = t('resultLabel', { name });
+      $('result-label').textContent = t('resultLabel', { name: displayName(name) });
       const el = $('receiver');
-      if (!animate) { el.textContent = receiver; return; }
+      if (!animate) { el.textContent = displayName(receiver); return; }
 
       // name "roulette" that slows down and stops on the receiver
-      const pool = state.names.map((n) => n.name).filter((n) => n !== name);
+      const pool = state.names.map((n) => n.name).filter((n) => n !== name).map(displayName);
       el.classList.add('spin');
       let delay = 50;
       while (delay < 320) {
@@ -227,7 +228,7 @@
         delay *= 1.12;
       }
       el.classList.remove('spin');
-      el.textContent = receiver;
+      el.textContent = displayName(receiver);
       el.classList.add('pop');
       confetti();
     }
@@ -287,7 +288,7 @@
     function restartAnim(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
     function quipText(i) {
       const days = Math.max(0, Math.ceil((new Date(NY_YEAR, 0, 1) - new Date()) / 86400000));
-      return t('quips')[i].replaceAll('{name}', resultReceiver || '').replaceAll('{days}', days);
+      return t('quips')[i].replaceAll('{name}', resultReceiver ? displayName(resultReceiver) : '').replaceAll('{days}', days);
     }
     function showQuip() {
       const list = t('quips');
@@ -316,8 +317,11 @@
     addEventListener('langchange', () => {
       renderProgress();
       if (screen === 's-names') renderNames();
-      if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: picked });
-      if (screen === 's-result' && resultName) $('result-label').textContent = t('resultLabel', { name: resultName });
+      if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: displayName(picked) });
+      if (screen === 's-result' && resultName) {
+        $('result-label').textContent = t('resultLabel', { name: displayName(resultName) });
+        if (!$('receiver').classList.contains('spin')) $('receiver').textContent = displayName(resultReceiver);
+      }
       if (quipIdx >= 0 && !$('quip').hidden) $('quip').textContent = quipText(quipIdx);
       $('gift-done').setAttribute('aria-label', t('tapGift'));
     });

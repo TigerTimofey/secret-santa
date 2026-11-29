@@ -47,7 +47,7 @@ const I18N = {
     password: 'Пароль',
     signInBtn: 'Войти',
     participants: 'Участники',
-    participantsHint: 'По одному имени на строку. Сохранение заново перемешивает пары и сбрасывает все результаты.',
+    participantsHint: 'По одному имени на строку. На эстонском и английском имена пишутся латиницей автоматически. Своё написание можно задать так: Женя | Ženja | Zhenja (рус | эст | англ). Сохранение заново перемешивает пары и сбрасывает все результаты.',
     namesPlaceholder: 'Мама\nПапа\nБабушка\nДедушка',
     save: 'Сохранить и перемешать',
     whoDrawn: 'Кто уже вытянул',
@@ -126,7 +126,7 @@ const I18N = {
     password: 'Parool',
     signInBtn: 'Logi sisse',
     participants: 'Osalejad',
-    participantsHint: 'Üks nimi rea kohta. Salvestamine segab kõik paarid uuesti ja tühistab kõik tulemused.',
+    participantsHint: 'Üks nimi rea kohta. Eesti ja inglise keeles kirjutatakse nimed automaatselt ladina tähtedega. Oma kirjapildi saab määrata nii: Женя | Ženja | Zhenja (vene | eesti | inglise). Salvestamine segab kõik paarid uuesti ja tühistab kõik tulemused.',
     namesPlaceholder: 'Ema\nIsa\nVanaema\nVanaisa',
     save: 'Salvesta ja sega',
     whoDrawn: 'Kes on juba loosinud',
@@ -205,7 +205,7 @@ const I18N = {
     password: 'Password',
     signInBtn: 'Sign in',
     participants: 'Participants',
-    participantsHint: 'One name per line. Saving reshuffles all pairs and clears all results.',
+    participantsHint: 'One name per line. In Estonian and English, names are written in Latin letters automatically. To set your own spelling: Женя | Ženja | Zhenja (Russian | Estonian | English). Saving reshuffles all pairs and clears all results.',
     namesPlaceholder: 'Mom\nDad\nGrandma\nGrandpa',
     save: 'Save & shuffle',
     whoDrawn: 'Who has drawn',
@@ -241,6 +241,70 @@ const I18N = {
 // The New Year we count down to; during Jan 1–7 it is the one just celebrated.
 const NOW = new Date();
 const NY_YEAR = NOW.getMonth() === 0 && NOW.getDate() <= 7 ? NOW.getFullYear() : NOW.getFullYear() + 1;
+
+// ---- participant names in the page language ----
+const CYR = /[а-яё]/i;
+const TO_ET = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'jo', ж: 'zh', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'ju', я: 'ja' };
+const TO_EN = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
+// ET uses English-style sh/zh/ch but Estonian j: Natasha, Sonja, Zhenja
+// Latin → Cyrillic, longest match first (covers both English and Estonian spellings)
+const TO_RU = [
+  ['shch', 'щ'], ['štš', 'щ'], ['zh', 'ж'], ['kh', 'х'], ['ts', 'ц'], ['ch', 'ч'], ['tš', 'ч'], ['sh', 'ш'],
+  ['yu', 'ю'], ['ju', 'ю'], ['ya', 'я'], ['ja', 'я'], ['yo', 'ё'], ['jo', 'ё'], ['ye', 'е'], ['ph', 'ф'],
+  ['ž', 'ж'], ['š', 'ш'], ['õ', 'ы'], ['ä', 'э'], ['ö', 'ё'], ['ü', 'ю'],
+  ['a', 'а'], ['b', 'б'], ['c', 'к'], ['d', 'д'], ['e', 'е'], ['f', 'ф'], ['g', 'г'], ['h', 'х'], ['i', 'и'], ['j', 'й'],
+  ['k', 'к'], ['l', 'л'], ['m', 'м'], ['n', 'н'], ['o', 'о'], ['p', 'п'], ['q', 'к'], ['r', 'р'], ['s', 'с'], ['t', 'т'],
+  ['u', 'у'], ['v', 'в'], ['w', 'в'], ['x', 'кс'], ['y', 'ы'], ['z', 'з'],
+];
+const VOWEL_RU = /[аеёиоуыэюя]/;
+const isUpper = (c) => c !== c.toLowerCase();
+const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+
+function cyrToLatin(name, table) {
+  let out = '';
+  for (const ch of name) {
+    const low = ch.toLowerCase();
+    if (!(low in table)) { out += ch; continue; }
+    const m = table[low];
+    out += isUpper(ch) ? capFirst(m) : m;
+  }
+  return out;
+}
+
+function latinToCyr(name) {
+  let out = '';
+  let i = 0;
+  while (i < name.length) {
+    const rest = name.slice(i).toLowerCase();
+    const hit = TO_RU.find(([lat]) => rest.startsWith(lat));
+    if (!hit) { out += name[i]; i++; continue; }
+    let [lat, cyr] = hit;
+    const prev = out.slice(-1).toLowerCase();
+    const atWordEnd = !/[a-zà-ž]/i.test(name[i + lat.length] || '');
+    // "y"/"i" after a vowel at the end of a word is "й": Sergey, Andrei, Nikolai
+    if ((lat === 'y' || lat === 'i') && VOWEL_RU.test(prev) && atWordEnd) cyr = 'й';
+    // "-ia" at the end of a word is "-ия": Yulia, Maria
+    else if (lat === 'a' && prev === 'и' && atWordEnd) cyr = 'я';
+    else if (lat === 'y' && VOWEL_RU.test(prev)) cyr = 'й';
+    out += isUpper(name[i]) ? capFirst(cyr) : cyr;
+    i += lat.length;
+  }
+  return out;
+}
+
+/** Manual spellings from the organizer: { "Женя": { ru, et, en } } */
+let NAME_LABELS = {};
+function setNameLabels(labels) { NAME_LABELS = labels || {}; }
+
+/** A participant's name as shown in the current language. */
+function displayName(name) {
+  const manual = NAME_LABELS[name] && NAME_LABELS[name][lang];
+  if (manual) return manual;
+  const cyr = CYR.test(name);
+  if (lang === 'ru') return cyr ? name : latinToCyr(name);
+  if (!cyr) return name;
+  return cyrToLatin(name, lang === 'et' ? TO_ET : TO_EN);
+}
 
 const LANGS = [['ru', 'RU'], ['et', 'ET'], ['en', 'EN']];
 const LANG_KEY = 'secret-santa:lang';

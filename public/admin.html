@@ -82,18 +82,25 @@
       return data;
     }
 
+    // textarea line: "Женя" or, with manual spellings, "Женя | Zhenja | Zhenya"
+    function nameLine(name, labels) {
+      const l = labels && labels[name];
+      return l ? `${name} | ${l.et} | ${l.en}` : name;
+    }
+
     function render(data) {
       last = data;
+      setNameLabels(data.labels);
       $('login').hidden = true;
       $('panel').hidden = false;
       $('status-card').hidden = !data.ready;
-      if (data.ready && !$('names').value.trim()) $('names').value = data.names.map((n) => n.name).join('\n');
+      if (data.ready && !$('names').value.trim()) $('names').value = data.names.map((n) => nameLine(n.name, data.labels)).join('\n');
       const ul = $('status');
       ul.replaceChildren();
       for (const { name, drawn } of data.names) {
         const li = document.createElement('li');
         const label = document.createElement('span');
-        label.textContent = name;
+        label.textContent = displayName(name);
         const right = document.createElement('span');
         right.className = 'row';
         right.style.flex = '0 0 auto';
@@ -107,7 +114,7 @@
           b.className = 'link';
           b.textContent = t('reset');
           b.onclick = async () => {
-            if (!confirm(t('confirmRelease', { name }))) return;
+            if (!confirm(t('confirmRelease', { name: displayName(name) }))) return;
             try { render(await call('release', { name })); }
             catch (e) { msg($('panel-msg'), errText(e)); }
           };

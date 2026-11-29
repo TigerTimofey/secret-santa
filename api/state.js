@@ -9,6 +9,7 @@ export default async function handler(req, res) {
     res.status(200).json({
       ready: true,
       id: game.id,
+      labels: game.labels || {},
       names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]) })),
     });
   } catch (e) {
