@@ -430,12 +430,36 @@ main { padding-bottom: 150px; }
 @keyframes breathe { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .gift-btn.hop, .quip.in, .tap-hint { animation: none; } }
 
-/* ---------- budget / date / place ---------- */
-.info { margin: 0 0 18px; padding: 16px 20px; }
-.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 18px; margin: 0; }
-.info-item { min-width: 0; }
-.info-item dt { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.info-item dd { margin: 4px 0 0; font-size: 17px; font-weight: 800; color: var(--gold); overflow-wrap: anywhere; }
+/* ---------- budget / date / place as gift tags ---------- */
+.info { margin: 4px 0 22px; }
+.tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; }
+.tag {
+  position: relative; display: inline-flex; flex-direction: column; justify-content: center;
+  padding: 10px 22px 10px 38px; min-height: 58px; max-width: 100%;
+  clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 50%);
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, 0.09); color: var(--ice);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
+}
+.tag::before { /* the hole for the string */
+  content: ''; position: absolute; left: 15px; top: 50%; width: 9px; height: 9px; margin-top: -4.5px;
+  border-radius: 50%; background: var(--night-1); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.tag-label { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; }
+.tag-value { font-size: 18px; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; color: var(--gold); }
+.tag.gold {
+  background: linear-gradient(160deg, #fff0bf, var(--gold) 45%, var(--gold-deep));
+  color: #3b2300; transform: rotate(-2.5deg);
+  animation: tag-sway 5s ease-in-out infinite;
+}
+.tag.gold .tag-value { color: #3b2300; font-size: 22px; }
+@keyframes tag-sway { 50% { transform: rotate(1.5deg); } }
+@media (max-width: 480px) {
+  .tag { padding: 8px 18px 8px 34px; min-height: 52px; }
+  .tag-value { font-size: 16px; }
+  .tag.gold .tag-value { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .tag.gold { animation: none; } }
 
 /* ---------- reveal ---------- */
 .rv-stage { margin: 18px 0 8px; padding: 22px 12px; border-radius: 18px; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--line); }
@@ -454,8 +478,6 @@ main { padding-bottom: 150px; }
 .rv-hint { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
 @media (pointer: coarse) { .rv-hint { display: none; } }
 @media (max-width: 480px) {
-  .info { padding: 14px 16px; }
-  .info-grid { grid-template-columns: 1fr 1fr; }
   .rv-controls .btn { flex: 1 1 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rv-stage.flip { animation: none; } }

@@ -39,7 +39,7 @@
     </section>
 
     <!-- budget / date / place from the organizer -->
-    <section class="card info" id="info" hidden><dl class="info-grid" id="info-grid"></dl></section>
+    <section class="info" id="info" hidden><div class="tags" id="info-grid"></div></section>
 
     <!-- loading -->
     <section class="card center" id="s-loading"><p class="hint" style="margin:0" data-i18n="loading"></p></section>
@@ -299,12 +299,12 @@
       const grid = $('info-grid');
       grid.replaceChildren();
       for (const [key, value] of items) {
-        const item = document.createElement('div');
-        item.className = 'info-item';
-        const dt = document.createElement('dt'); dt.textContent = t(key);
-        const dd = document.createElement('dd'); dd.textContent = value;
-        item.append(dt, dd);
-        grid.appendChild(item);
+        const tag = document.createElement('div');
+        tag.className = 'tag' + (key === 'infoBudget' ? ' gold' : '');
+        const label = document.createElement('span'); label.className = 'tag-label'; label.textContent = t(key);
+        const val = document.createElement('span'); val.className = 'tag-value'; val.textContent = value;
+        tag.append(label, val);
+        grid.appendChild(tag);
       }
       $('info').hidden = items.length === 0;
     }
