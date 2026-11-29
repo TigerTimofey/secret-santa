@@ -275,14 +275,6 @@ textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
 }
 @keyframes candy { to { background-position: 28px 0; } }
 
-/* ---------- gift ideas ---------- */
-.idea-box { margin-top: 18px; }
-.idea {
-  margin-top: 12px; padding: 16px; border-radius: 14px; font-weight: 700; font-size: 17px;
-  border: 1px dashed var(--line); background: rgba(243, 201, 105, 0.07);
-}
-.idea.pop { animation: pop .45s cubic-bezier(.3,1.8,.5,1); }
-
 /* ---------- scenery ---------- */
 .moon {
   position: fixed; top: 170px; left: 9%; width: 74px; height: 74px; border-radius: 50%; z-index: 0;

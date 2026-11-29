@@ -81,10 +81,6 @@
       <p class="result-label" id="result-label"></p>
       <div class="receiver" id="receiver"></div>
       <p class="secret" data-i18n="secret"></p>
-      <div class="idea-box">
-        <button class="btn ghost" id="idea-btn" data-i18n="ideaBtn"></button>
-        <div class="idea" id="idea" hidden></div>
-      </div>
     </section>
 
     <!-- draw progress -->
@@ -279,25 +275,9 @@
     tickCountdown();
     setInterval(tickCountdown, 1000);
 
-    // ---- gift ideas ----
-    let ideaIdx = -1;
-    function showIdea() {
-      const ideas = t('ideas');
-      let i;
-      do i = Math.floor(Math.random() * ideas.length); while (ideas.length > 1 && i === ideaIdx);
-      ideaIdx = i;
-      const el = $('idea');
-      el.hidden = false;
-      el.textContent = '🎁 ' + ideas[i];
-      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-      $('idea-btn').textContent = t('ideaMore');
-    }
-    $('idea-btn').onclick = showIdea;
-
     // re-render dynamic text when the language changes
     addEventListener('langchange', () => {
       renderProgress();
-      if (ideaIdx >= 0) { $('idea').textContent = '🎁 ' + t('ideas')[ideaIdx]; $('idea-btn').textContent = t('ideaMore'); }
       if (screen === 's-names') renderNames();
       if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: picked });
       if (screen === 's-result' && resultName) $('result-label').textContent = t('resultLabel', { name: resultName });
