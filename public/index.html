@@ -38,6 +38,9 @@
       <p class="cd-happy" data-i18n="happyNY"></p>
     </section>
 
+    <!-- budget / date / place from the organizer -->
+    <section class="card info" id="info" hidden><dl class="info-grid" id="info-grid"></dl></section>
+
     <!-- loading -->
     <section class="card center" id="s-loading"><p class="hint" style="margin:0" data-i18n="loading"></p></section>
 
@@ -85,12 +88,49 @@
       <div class="receiver" id="receiver"></div>
       <p class="secret" data-i18n="secret"></p>
       <p class="tap-hint" id="tap-hint" data-i18n="tapGift"></p>
+
+      <div class="extras" id="extras" hidden>
+        <div class="wish-box">
+          <p class="wish-label" id="wish-from"></p>
+          <p class="wish-text" id="wish-text"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="ready-box"><span class="check-mark" aria-hidden="true"></span><span data-i18n="giftReady"></span></label>
+        <div class="my-wish">
+          <p class="field-title" data-i18n="myWishTitle"></p>
+          <p class="hint" data-i18n="myWishHint"></p>
+          <textarea id="my-wish" maxlength="300" rows="3" data-i18n-ph="wishPlaceholder"></textarea>
+          <div class="row-end">
+            <span class="saved" id="wish-saved" hidden data-i18n="wishSaved"></span>
+            <button class="btn ghost" id="wish-save" data-i18n="wishSave"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- reveal at the party -->
+    <section class="card center reveal" id="s-reveal" hidden>
+      <h2 data-i18n="revealTitle"></h2>
+      <div class="rv-stage" id="rv-stage">
+        <div class="rv-name" id="rv-giver"></div>
+        <div class="rv-gives" data-i18n="revealGives"></div>
+        <div class="rv-name gold" id="rv-receiver"></div>
+      </div>
+      <p class="rv-count" id="rv-count"></p>
+      <div class="row rv-controls">
+        <button class="btn ghost" id="rv-prev" data-i18n="revealPrev"></button>
+        <button class="btn" id="rv-next" data-i18n="revealNext"></button>
+      </div>
+      <button class="link" id="rv-all" data-i18n="revealAll"></button>
+      <ul class="rv-list" id="rv-list" hidden></ul>
+      <p class="hint rv-hint" data-i18n="revealHint"></p>
     </section>
 
     <!-- draw progress -->
     <section class="card progress" id="progress" hidden>
       <div class="progress-head"><span id="progress-text"></span><span class="pct" id="progress-pct"></span></div>
       <div class="bar"><span id="progress-bar"></span></div>
+      <div class="progress-head second"><span id="ready-text"></span><span class="pct" id="ready-pct"></span></div>
+      <div class="bar green"><span id="ready-bar"></span></div>
     </section>
 
     <footer data-i18n="footer"></footer>
@@ -101,7 +141,7 @@
   <script>
     const LS_KEY = 'secret-santa:v1';
     const $ = (id) => document.getElementById(id);
-    const screens = ['s-loading', 's-empty', 's-names', 's-draw', 's-result'];
+    const screens = ['s-loading', 's-empty', 's-names', 's-draw', 's-result', 's-reveal'];
     let state = null;
     let me = load() || {};
     let picked = null;
@@ -131,9 +171,11 @@
     async function init() {
       try { state = await api('/api/state'); }
       catch (e) { show('s-empty'); $('empty-text').textContent = errText(e); return; }
+      renderInfo();
       if (!state.ready) return show('s-empty');
       setNameLabels(state.labels);
       renderProgress();
+      if (state.settings.revealed && state.reveal) return showReveal();
 
       // the draw was restarted — the old result is no longer valid
       if (me.gameId && me.gameId !== state.id) { me = { token: me.token }; save(); }
@@ -215,6 +257,7 @@
       resultName = name;
       resultReceiver = receiver;
       $('result-label').textContent = t('resultLabel', { name: displayName(name) });
+      loadMe();
       const el = $('receiver');
       if (!animate) { el.textContent = displayName(receiver); return; }
 
@@ -259,8 +302,136 @@
       $('progress').hidden = false;
       $('progress-text').textContent = n === total ? t('allDrawn') : t('progress', { n, total });
       $('progress-pct').textContent = Math.round((n / total) * 100) + '%';
-      requestAnimationFrame(() => ($('progress-bar').style.width = (n / total) * 100 + '%'));
+      const r = state.names.filter((x) => x.ready).length;
+      $('ready-text').textContent = r === total ? t('allReady') : t('readyProgress', { n: r, total });
+      $('ready-pct').textContent = Math.round((r / total) * 100) + '%';
+      requestAnimationFrame(() => {
+        $('progress-bar').style.width = (n / total) * 100 + '%';
+        $('ready-bar').style.width = (r / total) * 100 + '%';
+      });
     }
+
+    // ---- budget / date / place ----
+    const LOCALES = { ru: 'ru-RU', et: 'et-EE', en: 'en-GB' };
+    function formatDate(v) {
+      const d = new Date(v);
+      if (isNaN(d)) return v;
+      return new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d);
+    }
+    function renderInfo() {
+      const s = (state && state.settings) || {};
+      const items = [['infoBudget', s.budget], ['infoWhen', s.date && formatDate(s.date)], ['infoWhere', s.place]].filter(([, v]) => v);
+      const grid = $('info-grid');
+      grid.replaceChildren();
+      for (const [key, value] of items) {
+        const item = document.createElement('div');
+        item.className = 'info-item';
+        const dt = document.createElement('dt'); dt.textContent = t(key);
+        const dd = document.createElement('dd'); dd.textContent = value;
+        item.append(dt, dd);
+        grid.appendChild(item);
+      }
+      $('info').hidden = items.length === 0;
+    }
+
+    // ---- my wish + gift ready (needs this device's token) ----
+    let meData = null;
+    async function loadMe(action = 'get', extra = {}) {
+      if (!me.token || !me.name) return;
+      try {
+        meData = await api('/api/me', { name: me.name, token: me.token, gameId: state.id, action, ...extra });
+        renderMe();
+      } catch (e) {
+        if (e.code === 'restarted') location.reload();
+        $('extras').hidden = true;
+      }
+      return meData;
+    }
+    function renderMe(keepText) {
+      if (!meData) return;
+      $('extras').hidden = false;
+      $('wish-from').textContent = t('wishFrom', { name: displayName(meData.receiver) });
+      $('wish-text').textContent = meData.receiverWish || t('noWish');
+      $('wish-text').classList.toggle('empty', !meData.receiverWish);
+      if (!keepText && document.activeElement !== $('my-wish')) $('my-wish').value = meData.myWish;
+      $('ready-box').checked = meData.ready;
+    }
+    $('ready-box').addEventListener('change', async (e) => {
+      const value = e.target.checked;
+      const mine = state.names.find((n) => n.name === me.name);
+      if (mine) { mine.ready = value; renderProgress(); }
+      await loadMe('ready', { value });
+    });
+    $('wish-save').addEventListener('click', async () => {
+      $('wish-save').disabled = true;
+      const ok = await loadMe('wish', { text: $('my-wish').value });
+      $('wish-save').disabled = false;
+      if (!ok) return;
+      $('wish-saved').hidden = false;
+      setTimeout(() => ($('wish-saved').hidden = true), 2000);
+    });
+
+    // ---- reveal at the party ----
+    let rvIdx = 0;
+    function showReveal() {
+      show('s-reveal');
+      $('progress').hidden = true;
+      rvIdx = Math.min(rvIdx, state.reveal.length - 1);
+      renderReveal(false);
+    }
+    function renderReveal(animate = true) {
+      const list = state.reveal;
+      const p = list[rvIdx];
+      $('rv-giver').textContent = displayName(p.giver);
+      $('rv-receiver').textContent = displayName(p.receiver);
+      $('rv-count').textContent = `${rvIdx + 1} / ${list.length}`;
+      $('rv-prev').disabled = rvIdx === 0;
+      $('rv-next').disabled = rvIdx === list.length - 1;
+      if (animate) restartAnim($('rv-stage'), 'flip');
+      const ul = $('rv-list');
+      ul.replaceChildren();
+      for (const x of list) {
+        const li = document.createElement('li');
+        const a = document.createElement('span'); a.textContent = displayName(x.giver);
+        const arrow = document.createElement('span'); arrow.className = 'rv-arrow'; arrow.textContent = '→';
+        const b = document.createElement('span'); b.className = 'gold'; b.textContent = displayName(x.receiver);
+        li.append(a, arrow, b);
+        ul.appendChild(li);
+      }
+    }
+    function rvStep(d) {
+      const next = rvIdx + d;
+      if (next < 0 || next >= state.reveal.length) return;
+      rvIdx = next;
+      renderReveal();
+      if (d > 0 && rvIdx === state.reveal.length - 1) confetti();
+    }
+    $('rv-next').onclick = () => rvStep(1);
+    $('rv-prev').onclick = () => rvStep(-1);
+    $('rv-all').onclick = () => { $('rv-list').hidden = !$('rv-list').hidden; };
+    document.addEventListener('keydown', (e) => {
+      if (screen !== 's-reveal' || e.target.closest('button, textarea, input')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); rvStep(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); rvStep(-1); }
+    });
+
+    // ---- quiet refresh: progress, info and the reveal appear without reloading ----
+    setInterval(async () => {
+      if (!['s-names', 's-result', 's-reveal', 's-empty'].includes(screen) || document.hidden) return;
+      let next;
+      try { next = await api('/api/state'); } catch { return; }
+      // a new game or the first game appeared — start over
+      if (!state || next.ready !== state.ready || next.id !== state.id) { location.reload(); return; }
+      if (!next.ready) return;
+      state = next;
+      setNameLabels(state.labels);
+      renderInfo();
+      if (state.settings.revealed && state.reveal) { if (screen !== 's-reveal') showReveal(); return; }
+      if (screen === 's-reveal') { location.reload(); return; }
+      renderProgress();
+      if (screen === 's-names') renderNames();
+      if (screen === 's-result') loadMe();
+    }, 30000);
 
     // ---- countdown ----
     const pad = (x) => String(x).padStart(2, '0');
@@ -316,6 +487,9 @@
     // re-render dynamic text when the language changes
     addEventListener('langchange', () => {
       renderProgress();
+      renderInfo();
+      renderMe(true);
+      if (screen === 's-reveal') renderReveal(false);
       if (screen === 's-names') renderNames();
       if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: displayName(picked) });
       if (screen === 's-result' && resultName) {

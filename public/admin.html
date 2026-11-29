@@ -39,6 +39,9 @@
         <h2 data-i18n="participants"></h2>
         <p class="hint" data-i18n="participantsHint"></p>
         <textarea id="names" data-i18n-ph="namesPlaceholder"></textarea>
+        <p class="field-title" style="margin-top:18px" data-i18n="exclusionsTitle"></p>
+        <p class="hint" data-i18n="exclusionsHint"></p>
+        <textarea id="exclusions" class="short" data-i18n-ph="exclusionsPlaceholder"></textarea>
         <div class="row" style="margin-top:14px">
           <button class="btn" id="save-btn" data-i18n="save"></button>
         </div>
@@ -52,6 +55,31 @@
         <div class="row" style="margin-top:16px">
           <button class="btn ghost" id="copy-btn" data-i18n="copy"></button>
           <button class="btn ghost" id="reshuffle-btn" data-i18n="reshuffle"></button>
+        </div>
+      </section>
+
+      <section class="card section">
+        <h2 data-i18n="settingsTitle"></h2>
+        <p class="hint" data-i18n="settingsHint"></p>
+        <div class="form-grid">
+          <label><span data-i18n="budgetLabel"></span><input type="text" id="set-budget" maxlength="40" data-i18n-ph="budgetPlaceholder"></label>
+          <label><span data-i18n="dateLabel"></span><input type="datetime-local" id="set-date"></label>
+          <label class="wide"><span data-i18n="placeLabel"></span><input type="text" id="set-place" maxlength="80" data-i18n-ph="placePlaceholder"></label>
+        </div>
+        <div class="row-end">
+          <span class="saved" id="settings-saved" hidden data-i18n="settingsSaved"></span>
+          <button class="btn" id="settings-btn" data-i18n="settingsSave"></button>
+        </div>
+        <div class="msg" id="settings-msg" hidden></div>
+      </section>
+
+      <section class="card section" id="reveal-card" hidden>
+        <h2 data-i18n="revealCardTitle"></h2>
+        <p class="hint" data-i18n="revealCardHint"></p>
+        <p class="pill done" id="revealed-pill" hidden data-i18n="revealedNow"></p>
+        <div class="row" style="margin-top:12px">
+          <button class="btn red" id="reveal-btn" data-i18n="revealBtn"></button>
+          <button class="btn ghost" id="hide-btn" data-i18n="hideBtn" hidden></button>
         </div>
       </section>
 
@@ -95,9 +123,20 @@
       $('panel').hidden = false;
       $('status-card').hidden = !data.ready;
       if (data.ready && !$('names').value.trim()) $('names').value = data.names.map((n) => nameLine(n.name, data.labels)).join('\n');
+      if (data.ready && !$('exclusions').value.trim()) $('exclusions').value = (data.exclusions || []).map((p) => p.join(' + ')).join('\n');
+      const st = data.settings || {};
+      if (!settingsTouched) {
+        $('set-budget').value = st.budget || '';
+        $('set-date').value = st.date || '';
+        $('set-place').value = st.place || '';
+      }
+      $('reveal-card').hidden = !data.ready;
+      $('revealed-pill').hidden = !st.revealed;
+      $('reveal-btn').hidden = !!st.revealed;
+      $('hide-btn').hidden = !st.revealed;
       const ul = $('status');
       ul.replaceChildren();
-      for (const { name, drawn } of data.names) {
+      for (const { name, drawn, ready } of data.names) {
         const li = document.createElement('li');
         const label = document.createElement('span');
         label.textContent = displayName(name);
@@ -109,6 +148,12 @@
         pill.className = 'pill' + (drawn ? ' done' : '');
         pill.textContent = drawn ? t('drawn') : t('waiting');
         right.appendChild(pill);
+        if (ready) {
+          const rp = document.createElement('span');
+          rp.className = 'pill done';
+          rp.textContent = t('readyPill');
+          right.appendChild(rp);
+        }
         if (drawn) {
           const b = document.createElement('button');
           b.className = 'link';
@@ -141,7 +186,7 @@
       const names = $('names').value;
       const anyDrawn = last && last.names.some((n) => n.drawn);
       if (anyDrawn && !confirm(t('confirmSaveDrawn'))) return;
-      try { render(await call('save', { names })); msg($('panel-msg'), t('saved'), true); }
+      try { render(await call('save', { names, exclusions: $('exclusions').value })); msg($('panel-msg'), t('saved'), true); }
       catch (e) { msg($('panel-msg'), errText(e)); }
     };
 
@@ -156,6 +201,27 @@
       try { await navigator.clipboard.writeText(url); $('copy-btn').textContent = t('copied'); }
       catch { prompt(t('linkPrompt'), url); }
       setTimeout(() => ($('copy-btn').textContent = t('copy')), 2000);
+    };
+
+    let settingsTouched = false;
+    ['set-budget', 'set-date', 'set-place'].forEach((id) => $(id).addEventListener('input', () => (settingsTouched = true)));
+    $('settings-btn').onclick = async () => {
+      try {
+        const data = await call('settings', { settings: { budget: $('set-budget').value, date: $('set-date').value, place: $('set-place').value } });
+        settingsTouched = false;
+        render(data);
+        msg($('settings-msg'), '');
+        $('settings-saved').hidden = false;
+        setTimeout(() => ($('settings-saved').hidden = true), 2000);
+      } catch (e) { msg($('settings-msg'), errText(e)); }
+    };
+
+    $('reveal-btn').onclick = async () => {
+      if (!confirm(t('confirmReveal'))) return;
+      try { render(await call('reveal', { value: true })); } catch (e) { msg($('panel-msg'), errText(e)); }
+    };
+    $('hide-btn').onclick = async () => {
+      try { render(await call('reveal', { value: false })); } catch (e) { msg($('panel-msg'), errText(e)); }
     };
 
     $('logout-btn').onclick = () => { try { sessionStorage.removeItem(PW_KEY); } catch {} location.reload(); };
