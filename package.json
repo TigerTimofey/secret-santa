@@ -9,6 +9,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@upstash/redis": "^1.41.1"
+    "@upstash/redis": "^1.41.1",
+    "redis": "^6.4.0"
   }
 }

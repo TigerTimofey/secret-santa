@@ -17,8 +17,9 @@ Locally, data is stored in `.data/santa.json`.
 ## Deploy to Vercel
 
 1. Import the repo into Vercel (Framework Preset: **Other**, no other changes).
-2. **Storage → Create → Upstash (Redis)** → connect it to the project.
-   Vercel adds `KV_REST_API_URL` / `KV_REST_API_TOKEN` automatically.
+2. **Storage → Create → Redis** (or Upstash) → pick the **Free** plan
+   (set replication/HA to **None** to see it) → connect it to the project.
+   Vercel adds `REDIS_URL` (or `KV_REST_API_*` for Upstash) automatically.
 3. **Settings → Environment Variables** → `ADMIN_PASSWORD` = your password.
 4. **Redeploy**.
 5. Open `/admin`, enter names, click "Save & shuffle" and share the link.
@@ -29,4 +30,4 @@ Locally, data is stored in `.data/santa.json`.
 - `api/state.js` — names and who has drawn (no pairs)
 - `api/draw.js` — lock a name to a device and return the receiver
 - `api/admin.js` — save names / reshuffle / free a name (password protected)
-- `lib/store.js` — Upstash Redis, or a local file without it
+- `lib/store.js` — Redis (`REDIS_URL` or Upstash), or a local file without it
