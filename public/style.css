@@ -146,7 +146,7 @@ h1 {
 /* ---------- gift ---------- */
 .gift { position: relative; width: 170px; height: 170px; margin: 8px auto 22px; }
 .gift .box {
-  position: absolute; bottom: 0; left: 15px; width: 140px; height: 104px; border-radius: 8px;
+  position: absolute; bottom: 0; left: 15px; width: 140px; height: 104px; border-radius: 8px; z-index: 1;
   background: linear-gradient(90deg, var(--red-deep), var(--red) 30%, #df4054 50%, var(--red) 70%, var(--red-deep));
   box-shadow: 0 18px 30px rgba(0,0,0,0.4);
 }
@@ -154,34 +154,46 @@ h1 {
   position: absolute; bottom: 96px; left: 5px; width: 160px; height: 34px; border-radius: 8px; z-index: 2;
   background: linear-gradient(90deg, #a5192b, #e04a5d 50%, #a5192b);
   box-shadow: 0 6px 10px rgba(0,0,0,0.25);
-  transform-origin: 20% 100%;
-  transition: transform .7s cubic-bezier(.3,1.6,.5,1), opacity .7s;
+  transform-origin: 50% 100%;
+  transition: transform .8s cubic-bezier(.3,1.5,.5,1);
 }
 .gift .box::before, .gift .lid::before {
   content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 24px; transform: translateX(-50%);
   background: linear-gradient(90deg, var(--gold-deep), #ffe39b, var(--gold-deep));
 }
-.gift .bow { position: absolute; bottom: 126px; left: 50%; width: 0; height: 0; }
+.gift .bow { position: absolute; bottom: 28px; left: 50%; width: 0; height: 0; }
 .gift .bow::before, .gift .bow::after {
   content: ''; position: absolute; bottom: -6px; width: 44px; height: 30px;
-  border: 8px solid var(--gold); border-radius: 50% 50% 50% 50%;
+  border: 8px solid var(--gold); border-radius: 50%;
 }
 .gift .bow::before { right: 0; transform: rotate(-24deg); }
 .gift .bow::after { left: 0; transform: rotate(24deg); }
 .gift.shake { animation: shake .5s infinite; }
-.gift.open .lid { transform: translate(-30px, -90px) rotate(-35deg); opacity: 0; }
-.gift.open .bow { opacity: 0; transition: opacity .3s; }
 @keyframes shake {
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-6deg) translateY(-3px); }
   75% { transform: rotate(6deg) translateY(-3px); }
 }
+/* opened: lid lifts and tilts, warm light rises from inside the box */
+.gift.open { margin-top: 36px; }
+.gift.open .lid { transform: translate(-18px, -34px) rotate(-16deg); }
 .gift-glow {
-  position: absolute; left: 50%; bottom: 40px; width: 220px; height: 220px; transform: translateX(-50%) scale(.2);
-  background: radial-gradient(circle, rgba(255,228,150,0.9), rgba(255,228,150,0) 65%);
+  position: absolute; left: 50%; bottom: 104px; width: 150px; height: 70px; z-index: 0;
+  transform: translate(-50%, 50%) scale(.3); border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,236,170,.95), rgba(255,214,120,.45) 45%, rgba(255,214,120,0) 72%);
   opacity: 0; transition: opacity .6s, transform .8s; pointer-events: none;
 }
-.gift.open .gift-glow { opacity: 1; transform: translateX(-50%) scale(1); }
+.gift::before { /* light rays fanning up from the box opening */
+  content: ''; position: absolute; left: 50%; bottom: 104px; width: 260px; height: 115px; z-index: 0;
+  transform: translateX(-50%) scaleY(.2); transform-origin: 50% 100%;
+  background: repeating-conic-gradient(from -90deg at 50% 100%, rgba(255,230,160,.45) 0deg 5deg, rgba(255,230,160,0) 5deg 15deg);
+  -webkit-mask: radial-gradient(ellipse 50% 100% at 50% 100%, #000 25%, transparent 100%);
+          mask: radial-gradient(ellipse 50% 100% at 50% 100%, #000 25%, transparent 100%);
+  opacity: 0; transition: opacity .8s, transform .9s cubic-bezier(.3,1.3,.5,1); pointer-events: none;
+}
+.gift.open .gift-glow { opacity: 1; transform: translate(-50%, 50%) scale(1); }
+.gift.open::before { opacity: 1; transform: translateX(-50%) scaleY(1); animation: rays 3s ease-in-out .9s infinite; }
+@keyframes rays { 50% { opacity: .6; } }
 
 /* ---------- result ---------- */
 .result-label { color: var(--muted); font-size: 15px; margin: 0; }
