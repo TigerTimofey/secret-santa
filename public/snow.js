@@ -50,10 +50,10 @@
 
   // hanging baubles on wide screens
   [
-    { side: 'left', pos: '6%', len: '90px', size: '44px', c: '#e0485a', c2: '#7a0f1d', d: '0s' },
-    { side: 'left', pos: '12%', len: '50px', size: '32px', c: '#f3c969', c2: '#8a6214', d: '-1.3s' },
-    { side: 'right', pos: '7%', len: '70px', size: '40px', c: '#3fb37f', c2: '#0e4a2f', d: '-0.7s' },
-    { side: 'right', pos: '13%', len: '110px', size: '30px', c: '#5ec8ff', c2: '#174a78', d: '-2s' },
+    { side: 'left', pos: '3%', len: '90px', size: '44px', c: '#e0485a', c2: '#7a0f1d', d: '0s' },
+    { side: 'left', pos: '8%', len: '50px', size: '32px', c: '#f3c969', c2: '#8a6214', d: '-1.3s' },
+    { side: 'right', pos: '4%', len: '70px', size: '40px', c: '#3fb37f', c2: '#0e4a2f', d: '-0.7s' },
+    { side: 'right', pos: '10%', len: '110px', size: '30px', c: '#5ec8ff', c2: '#174a78', d: '-2s' },
   ].forEach((o) => {
     const el = document.createElement('div');
     el.className = 'bauble';

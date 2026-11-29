@@ -227,6 +227,7 @@ function applyI18n() {
   document.documentElement.lang = lang;
   if (document.body.dataset.title) document.title = t(document.body.dataset.title);
   document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = NY_YEAR));
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
 }

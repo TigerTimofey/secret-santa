@@ -14,16 +14,16 @@
 </head>
 <body data-title="index.title">
   <canvas id="snow"></canvas>
-  <div class="garland" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"></span><span class="brand-name" data-i18n="index.title"></span><span class="brand-tag" data-year></span></a>
+      <div class="lang" role="group" aria-label="Language"></div>
+    </div>
+    <div class="garland" aria-hidden="true"></div>
+  </header>
 
   <main>
-    <div class="lang" role="group" aria-label="Language"></div>
-    <header>
-      <span class="eyebrow" data-i18n="year"></span>
-      <h1 data-i18n="index.title"></h1>
-      <p class="lead" data-i18n="index.lead"></p>
-    </header>
-
     <!-- countdown to New Year -->
     <section class="countdown" id="countdown" aria-live="off">
       <p class="cd-title" data-i18n="countdownTitle"></p>
