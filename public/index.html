@@ -288,6 +288,7 @@
     // ---- budget / date / place ----
     const LOCALES = { ru: 'ru-RU', et: 'et-EE', en: 'en-GB' };
     const BUDGET = '120–150 €';
+    let budgetShown = false;
     function formatDate(v) {
       const d = new Date(v);
       if (isNaN(d)) return v;
@@ -304,7 +305,16 @@
         const label = document.createElement('span'); label.className = 'tag-label'; label.textContent = t(key);
         const val = document.createElement('span'); val.className = 'tag-value'; val.textContent = value;
         tag.append(label, val);
-        grid.appendChild(tag);
+        if (key !== 'infoBudget') { grid.appendChild(tag); continue; }
+        // the budget tag pops out of a little gift, tied to its bow with a string
+        const pop = document.createElement('div');
+        pop.className = 'budget-pop' + (budgetShown ? '' : ' pop');
+        pop.innerHTML = '<div class="mini-gift" aria-hidden="true"><div class="mg-lid"><div class="bow"></div></div><div class="mg-box"></div></div>'
+          + '<svg class="tag-string" viewBox="0 0 110 60" aria-hidden="true"><path d="M28 6 C 46 -16, 84 -6, 104 30"/></svg>';
+        pop.appendChild(tag);
+        pop.addEventListener('click', () => { pop.classList.remove('pop'); void pop.offsetWidth; pop.classList.add('pop'); });
+        grid.appendChild(pop);
+        budgetShown = true;
       }
       $('info').hidden = items.length === 0;
     }
