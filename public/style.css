@@ -16,6 +16,9 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; min-height: 100%; }
+/* dark behind the page too, and no rubber-band bounce revealing it on phones */
+html { background: var(--night-1); overscroll-behavior: none; }
+body { overscroll-behavior: none; }
 
 body {
   font-family: 'Nunito', system-ui, sans-serif;
