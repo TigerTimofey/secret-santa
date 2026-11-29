@@ -173,7 +173,7 @@ main {
   content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 24px; transform: translateX(-50%);
   background: linear-gradient(90deg, var(--gold-deep), #ffe39b, var(--gold-deep));
 }
-.gift .bow, .mg-lid .bow {
+.gift .bow {
   position: absolute; left: 50%; bottom: 10px; width: 116px; height: 81px; transform: translateX(-50%);
   background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 64'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffe7a3'/><stop offset='1' stop-color='%23d39b36'/></linearGradient></defs><path d='M44 43 L33 62 L39 60 L42 64 L48 45Z' fill='%23c48d2a'/><path d='M48 43 L59 62 L53 60 L50 64 L44 45Z' fill='%23b8811f'/><path d='M46 40 C34 17 9 5 5 20 C1 35 25 43 46 40Z' fill='url(%23g)'/><path d='M46 40 C58 17 83 5 87 20 C91 35 67 43 46 40Z' fill='url(%23g)'/><path d='M43 38 C33 25 18 17 13 23 C10 30 26 37 43 38Z' fill='%23a8741c' opacity='.5'/><path d='M49 38 C59 25 74 17 79 23 C82 30 66 37 49 38Z' fill='%23a8741c' opacity='.5'/><rect x='38.5' y='32' width='15' height='14' rx='5' fill='%23e8b64c'/><rect x='41' y='34' width='5' height='10' rx='2.5' fill='%23fff1c4' opacity='.55'/></svg>") no-repeat center / contain;
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
@@ -458,42 +458,41 @@ main { padding-bottom: 150px; }
 @keyframes tag-sway { 50% { transform: rotate(1.5deg); } }
 .tag.gold .tag-label { opacity: 1; color: #6b4200; }
 
-/* budget tag jumping out of a little gift */
-.budget-pop { position: relative; display: inline-flex; align-items: center; gap: 30px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mini-gift { position: relative; flex: none; width: 56px; height: 58px; }
-.mg-box {
-  position: absolute; bottom: 0; left: 5px; width: 46px; height: 36px; border-radius: 5px;
-  background: linear-gradient(90deg, var(--red-deep), var(--red) 30%, #df4054 50%, var(--red) 70%, var(--red-deep));
-  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.4);
+/* budget tag hanging off the big opened gift */
+.tag.flip {
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
+  border-radius: 12px 0 0 12px; padding: 10px 38px 10px 20px;
 }
-.mg-lid {
-  position: absolute; bottom: 32px; left: 1px; width: 54px; height: 12px; border-radius: 4px; z-index: 2;
-  background: linear-gradient(90deg, #a5192b, #e04a5d 50%, #a5192b); transform-origin: 15% 100%;
+.tag.flip::before { left: auto; right: 15px; }
+.gift-tag {
+  position: absolute; right: calc(50% + 46px); bottom: 2px; z-index: 3; cursor: pointer;
+  transform-origin: 100% 50%; transform: rotate(8deg); animation: none;
 }
-.mg-box::before, .mg-lid::before {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 9px; transform: translateX(-50%);
-  background: linear-gradient(90deg, var(--gold-deep), #ffe39b, var(--gold-deep));
+.gift-tag .tag-value { font-size: 20px; white-space: nowrap; }
+.gift-tag .tag-label { white-space: nowrap; }
+.gt-string { position: absolute; left: calc(50% - 82px); bottom: 26px; width: 80px; height: 80px; z-index: 2; overflow: visible; pointer-events: none; }
+.gt-string path { fill: none; stroke: var(--gold); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 130; }
+.gift-stage.tag-in .gift-tag { animation: gift-tag-in .9s cubic-bezier(.3,1.45,.5,1) .35s both, gift-tag-sway 5s ease-in-out 1.3s infinite; }
+.gift-stage.tag-in .gt-string path { animation: string-draw .6s ease-out .8s both; }
+@keyframes gift-tag-in {
+  0% { opacity: 0; transform: translate(110px, -60px) scale(.15) rotate(-40deg); }
+  50% { opacity: 1; }
+  100% { opacity: 1; transform: rotate(8deg); }
 }
-.mg-lid .bow { width: 40px; height: 28px; bottom: 6px; }
-.tag-string { position: absolute; left: 0; top: 50%; width: 110px; height: 60px; margin-top: -30px; overflow: visible; pointer-events: none; z-index: 1; }
-.tag-string path { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 120; stroke-dashoffset: 0; }
-.budget-pop .tag { z-index: 2; }
-.budget-pop.pop .mg-lid { animation: lid-pop .8s cubic-bezier(.3,1.6,.5,1); }
-.budget-pop.pop .tag.gold { animation: tag-pop .9s cubic-bezier(.3,1.45,.5,1) .15s both, tag-sway 5s ease-in-out 1.2s infinite; }
-.budget-pop.pop .tag-string path { animation: string-draw .7s ease-out .45s both; }
-@keyframes lid-pop {
-  0%, 100% { transform: none; }
-  30% { transform: translate(-3px, -14px) rotate(-22deg); }
-  60% { transform: translate(0, -2px) rotate(4deg); }
+@keyframes gift-tag-sway { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(3deg); } }
+@keyframes string-draw { from { stroke-dashoffset: 130; } to { stroke-dashoffset: 0; } }
+@media (max-width: 600px) {
+  .gift-tag { right: calc(50% + 12px); bottom: 6px; padding: 6px 28px 6px 12px; min-height: 44px; }
+  .gift-tag .tag-label { font-size: 9px; }
+  .gift-tag .tag-value { font-size: 15px; }
+  .gt-string { left: calc(50% - 28px); bottom: 30px; width: 30px; height: 64px; }
 }
-@keyframes tag-pop {
-  0% { opacity: 0; transform: translate(-78px, 6px) scale(.15) rotate(-40deg); }
-  60% { opacity: 1; }
-  100% { opacity: 1; transform: rotate(-2.5deg); }
+@media (max-width: 360px) {
+  .gift-tag { right: calc(50% - 8px); }
+  .gt-string { display: none; } /* the tag sits right on the box front */
 }
-@keyframes string-draw { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .budget-pop.pop .mg-lid, .budget-pop.pop .tag.gold, .budget-pop.pop .tag-string path { animation: none; }
+  .gift-stage.tag-in .gift-tag, .gift-stage.tag-in .gt-string path { animation: none; }
 }
 @media (max-width: 480px) {
   .tag { padding: 8px 18px 8px 34px; min-height: 52px; }

@@ -78,6 +78,8 @@
     <section class="card center" id="s-result" hidden>
       <div class="gift-stage">
         <div class="quip" id="quip" role="status" hidden></div>
+        <svg class="gt-string" viewBox="0 0 80 80" preserveAspectRatio="none" aria-hidden="true"><path d="M6 72 C 24 40, 52 62, 76 6"/></svg>
+        <div class="tag gold flip gift-tag" id="gift-tag"><span class="tag-label" data-i18n="infoBudget"></span><span class="tag-value" id="gift-tag-value"></span></div>
         <div class="gift open gift-btn" id="gift-done" role="button" tabindex="0" data-i18n-label="tapGift">
           <div class="gift-glow"></div>
           <div class="lid"><div class="bow"></div></div>
@@ -238,6 +240,7 @@
       resultName = name;
       resultReceiver = receiver;
       $('result-label').textContent = t('resultLabel', { name: displayName(name) });
+      popGiftTag();
       const el = $('receiver');
       if (!animate) { el.textContent = displayName(receiver); return; }
 
@@ -288,7 +291,10 @@
     // ---- budget / date / place ----
     const LOCALES = { ru: 'ru-RU', et: 'et-EE', en: 'en-GB' };
     const BUDGET = '120–150 €';
-    let budgetShown = false;
+    $('gift-tag-value').textContent = BUDGET;
+    // the budget tag jumps out of the opened gift; tap it to replay
+    const popGiftTag = () => restartAnim(document.querySelector('#s-result .gift-stage'), 'tag-in');
+    $('gift-tag').addEventListener('click', popGiftTag);
     function formatDate(v) {
       const d = new Date(v);
       if (isNaN(d)) return v;
@@ -296,7 +302,7 @@
     }
     function renderInfo() {
       const s = (state && state.settings) || {};
-      const items = [['infoBudget', BUDGET], ['infoWhen', s.date && formatDate(s.date)], ['infoWhere', s.place]].filter(([, v]) => v);
+      const items = [['infoWhen', s.date && formatDate(s.date)], ['infoWhere', s.place]].filter(([, v]) => v);
       const grid = $('info-grid');
       grid.replaceChildren();
       for (const [key, value] of items) {
@@ -305,16 +311,7 @@
         const label = document.createElement('span'); label.className = 'tag-label'; label.textContent = t(key);
         const val = document.createElement('span'); val.className = 'tag-value'; val.textContent = value;
         tag.append(label, val);
-        if (key !== 'infoBudget') { grid.appendChild(tag); continue; }
-        // the budget tag pops out of a little gift, tied to its bow with a string
-        const pop = document.createElement('div');
-        pop.className = 'budget-pop' + (budgetShown ? '' : ' pop');
-        pop.innerHTML = '<div class="mini-gift" aria-hidden="true"><div class="mg-lid"><div class="bow"></div></div><div class="mg-box"></div></div>'
-          + '<svg class="tag-string" viewBox="0 0 110 60" aria-hidden="true"><path d="M28 6 C 46 -16, 84 -6, 104 30"/></svg>';
-        pop.appendChild(tag);
-        pop.addEventListener('click', () => { pop.classList.remove('pop'); void pop.offsetWidth; pop.classList.add('pop'); });
-        grid.appendChild(pop);
-        budgetShown = true;
+        grid.appendChild(tag);
       }
       $('info').hidden = items.length === 0;
     }
