@@ -12,6 +12,6 @@ export default async function handler(req, res) {
       names: game.names.map((name) => ({ name, drawn: Boolean(claims[name]) })),
     });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    res.status(500).json({ error: e.message, code: e.code });
   }
 }

@@ -1,41 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Secret Santa</title>
-  <meta name="description" content="Family New Year gift exchange draw">
+  <title>Тайный Санта</title>
+  <meta name="description" content="Secret Santa · Тайный Санта · Salajane jõuluvana">
   <meta name="theme-color" content="#07142a">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-title="index.title">
   <canvas id="snow"></canvas>
   <div class="garland" aria-hidden="true"></div>
 
   <main>
+    <div class="lang" role="group" aria-label="Language"></div>
     <header>
-      <span class="eyebrow">New Year 2027</span>
-      <h1>Secret Santa</h1>
-      <p class="lead">Find out who you’re giving a gift to this year</p>
+      <span class="eyebrow" data-i18n="year"></span>
+      <h1 data-i18n="index.title"></h1>
+      <p class="lead" data-i18n="index.lead"></p>
     </header>
 
     <!-- loading -->
-    <section class="card center" id="s-loading"><p class="hint" style="margin:0">Unpacking the ornaments…</p></section>
+    <section class="card center" id="s-loading"><p class="hint" style="margin:0" data-i18n="loading"></p></section>
 
     <!-- draw not ready -->
     <section class="card center" id="s-empty" hidden>
-      <h2>The draw hasn’t started yet 🎄</h2>
-      <p class="hint" style="margin:0">The organizer hasn’t added participants yet. Check back a bit later!</p>
+      <h2 data-i18n="emptyTitle"></h2>
+      <p class="hint" style="margin:0" id="empty-text" data-i18n="emptyText"></p>
     </section>
 
     <!-- step 1: pick a name -->
     <section class="card" id="s-names" hidden>
-      <h2>Who are you?</h2>
-      <p class="hint">Find your name on the list</p>
+      <h2 data-i18n="whoTitle"></h2>
+      <p class="hint" data-i18n="whoHint"></p>
       <div class="names" id="names"></div>
       <div class="msg" id="names-msg" hidden></div>
     </section>
@@ -43,7 +44,7 @@
     <!-- step 2: confirm and draw -->
     <section class="card center" id="s-draw" hidden>
       <h2 id="hello"></h2>
-      <p class="hint">Press the button and fate will choose who gets your gift</p>
+      <p class="hint" data-i18n="drawHint"></p>
       <div class="gift" id="gift">
         <div class="gift-glow"></div>
         <div class="bow"></div>
@@ -51,29 +52,30 @@
         <div class="box"></div>
       </div>
       <div class="stack">
-        <button class="btn red block" id="draw-btn">🎲 Who do I give a gift to?</button>
-        <button class="link" id="back-btn">That’s not me — pick another name</button>
+        <button class="btn red block" id="draw-btn" data-i18n="drawBtn"></button>
+        <button class="link" id="back-btn" data-i18n="notMe"></button>
       </div>
       <div class="msg" id="draw-msg" hidden></div>
     </section>
 
     <!-- step 3: result -->
     <section class="card center" id="s-result" hidden>
-      <div class="gift open" id="gift-done">
+      <div class="gift open">
         <div class="gift-glow"></div>
         <div class="bow"></div>
         <div class="lid"></div>
         <div class="box"></div>
       </div>
-      <p class="result-label" id="result-label">You’re giving a gift to</p>
+      <p class="result-label" id="result-label"></p>
       <div class="receiver" id="receiver"></div>
-      <p class="secret" id="secret">Shhh… it’s a secret 🤫 Don’t tell anyone!</p>
+      <p class="secret" data-i18n="secret"></p>
     </section>
 
-    <footer>Happy New Year! ✨</footer>
+    <footer data-i18n="footer"></footer>
   </main>
 
   <script src="/snow.js"></script>
+  <script src="/i18n.js"></script>
   <script>
     const LS_KEY = 'secret-santa:v1';
     const $ = (id) => document.getElementById(id);
@@ -81,10 +83,12 @@
     let state = null;
     let me = load() || {};
     let picked = null;
+    let screen = 's-loading';
+    let resultName = null;
 
     function load() { try { return JSON.parse(localStorage.getItem(LS_KEY)); } catch { return null; } }
     function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(me)); } catch {} }
-    function show(id) { screens.forEach((s) => ($(s).hidden = s !== id)); }
+    function show(id) { screen = id; screens.forEach((s) => ($(s).hidden = s !== id)); }
     function msg(el, text) { el.textContent = text || ''; el.hidden = !text; }
     function deviceToken() {
       if (!me.token) {
@@ -97,13 +101,13 @@
     async function api(path, body) {
       const res = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong'), data);
+      if (!res.ok) throw Object.assign(new Error(data.error || 'error'), data);
       return data;
     }
 
     async function init() {
       try { state = await api('/api/state'); }
-      catch (e) { show('s-empty'); $('s-empty').querySelector('.hint').textContent = e.message; return; }
+      catch (e) { show('s-empty'); $('empty-text').textContent = errText(e); return; }
       if (!state.ready) return show('s-empty');
 
       // the draw was restarted — the old result is no longer valid
@@ -125,7 +129,7 @@
         if (drawn) {
           b.disabled = true;
           const s = document.createElement('small');
-          s.textContent = '🎁 already drawn';
+          s.textContent = t('alreadyDrawn');
           b.appendChild(s);
         }
         b.onclick = () => pick(name);
@@ -137,7 +141,7 @@
 
     function pick(name) {
       picked = name;
-      $('hello').textContent = `Hi, ${name}! 👋`;
+      $('hello').textContent = t('hello', { name });
       $('gift').className = 'gift';
       $('draw-btn').disabled = false;
       $('back-btn').hidden = false;
@@ -166,10 +170,10 @@
       } catch (e) {
         await wait;
         gift.classList.remove('shake');
-        if (e.reset) { location.reload(); return; }
-        msg($('draw-msg'), e.message);
+        if (e.code === 'restarted') { location.reload(); return; }
+        msg($('draw-msg'), errText(e));
         $('back-btn').hidden = false;
-        if (e.taken) {
+        if (e.code === 'taken') {
           setTimeout(async () => { state = await api('/api/state').catch(() => state); renderNames(); }, 2200);
         } else {
           $('draw-btn').disabled = false;
@@ -179,7 +183,8 @@
 
     async function showResult(name, receiver, animate) {
       show('s-result');
-      $('result-label').textContent = `${name}, you’re giving a gift to`;
+      resultName = name;
+      $('result-label').textContent = t('resultLabel', { name });
       const el = $('receiver');
       if (!animate) { el.textContent = receiver; return; }
 
@@ -215,6 +220,13 @@
         c.addEventListener('animationend', () => c.remove());
       }
     }
+
+    // re-render dynamic text when the language changes
+    addEventListener('langchange', () => {
+      if (screen === 's-names') renderNames();
+      if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: picked });
+      if (screen === 's-result' && resultName) $('result-label').textContent = t('resultLabel', { name: resultName });
+    });
 
     init();
   </script>

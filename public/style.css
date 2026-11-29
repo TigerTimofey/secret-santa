@@ -61,6 +61,19 @@ main {
 }
 
 header { text-align: center; margin-bottom: 28px; }
+
+/* ---------- language switcher ---------- */
+.lang {
+  position: absolute; top: 40px; right: 0; display: flex; gap: 2px; padding: 3px;
+  border: 1px solid var(--line); border-radius: 99px; background: rgba(7, 20, 42, 0.6);
+}
+.lang button {
+  font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.06em;
+  color: var(--muted); background: none; border: 0; border-radius: 99px;
+  padding: 5px 10px; cursor: pointer;
+}
+.lang button:hover { color: var(--ice); }
+.lang button[aria-pressed="true"] { color: #3b2300; background: var(--gold); }
 .eyebrow {
   display: inline-block; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
   color: var(--gold); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px;
@@ -94,9 +107,9 @@ h1 {
   padding: 14px 12px; border-radius: 14px; cursor: pointer; text-align: center;
   background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
   border: 1px solid rgba(255,255,255,0.14);
-  transition: transform .15s, border-color .15s, background .15s;
+  transition: border-color .15s, background .15s;
 }
-.name-btn:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--gold); background: rgba(243,201,105,0.12); }
+.name-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(243,201,105,0.12); }
 .name-btn:disabled { cursor: not-allowed; opacity: 0.45; }
 .name-btn small { display: block; font-weight: 600; font-size: 11px; color: var(--muted); margin-top: 2px; }
 
@@ -107,10 +120,9 @@ h1 {
   color: #3b2300;
   background: linear-gradient(180deg, #ffe39b, var(--gold) 50%, var(--gold-deep));
   box-shadow: 0 10px 24px rgba(243, 201, 105, 0.28), inset 0 -2px 0 rgba(0,0,0,0.15);
-  transition: transform .12s, filter .12s;
+  transition: filter .12s;
 }
-.btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
-.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:hover:not(:disabled) { filter: brightness(1.05); }
 .btn:disabled { opacity: 0.6; cursor: default; }
 .btn.red { color: #fff; background: linear-gradient(180deg, #e0485a, var(--red) 55%, var(--red-deep)); box-shadow: 0 10px 24px rgba(200,39,58,0.35); }
 .btn.ghost { color: var(--ice); background: transparent; border: 1px solid rgba(255,255,255,0.2); box-shadow: none; font-weight: 700; font-size: 15px; padding: 12px 18px; }

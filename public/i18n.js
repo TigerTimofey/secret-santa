@@ -1,0 +1,231 @@
+// Translations: ru (default), et, en.
+const I18N = {
+  ru: {
+    year: 'Новый год 2027',
+    footer: 'С наступающим! ✨',
+    'index.title': 'Тайный Санта',
+    'index.lead': 'Узнай, кому ты даришь подарок в этом году',
+    loading: 'Достаём игрушки с антресолей…',
+    emptyTitle: 'Жеребьёвка ещё не началась 🎄',
+    emptyText: 'Организатор пока не добавил участников. Загляни чуть позже!',
+    whoTitle: 'Кто ты?',
+    whoHint: 'Найди своё имя в списке',
+    alreadyDrawn: '🎁 уже участвует',
+    hello: 'Привет, {name}! 👋',
+    drawHint: 'Нажми на кнопку — и судьба выберет, кого ты порадуешь подарком',
+    drawBtn: '🎲 Кому я дарю подарок?',
+    notMe: 'Это не я — выбрать другое имя',
+    resultLabel: '{name}, ты даришь подарок',
+    secret: 'Тссс… это секрет 🤫 Никому не рассказывай!',
+
+    'admin.title': 'Тайный Санта — организатор',
+    'admin.eyebrow': 'Для организатора',
+    'admin.h1': 'Мастерская',
+    'admin.lead': 'Список участников и ход жеребьёвки',
+    signIn: 'Вход',
+    signInHint: 'Введите пароль организатора',
+    password: 'Пароль',
+    signInBtn: 'Войти',
+    participants: 'Участники',
+    participantsHint: 'По одному имени на строку. Сохранение заново перемешивает пары и сбрасывает все результаты.',
+    namesPlaceholder: 'Мама\nПапа\nБабушка\nДедушка',
+    save: '💾 Сохранить и перемешать',
+    whoDrawn: 'Кто уже вытянул',
+    whoDrawnHint: 'Кто кому дарит, здесь не видно — чтобы сюрприз остался и для вас. «Сбросить» освобождает имя, если человек сменил телефон.',
+    copy: '🔗 Скопировать ссылку для семьи',
+    copied: '✅ Скопировано',
+    linkPrompt: 'Ссылка для семьи:',
+    reshuffle: '🔀 Перемешать заново',
+    signOut: 'Выйти',
+    drawn: '✅ вытянул(а)',
+    waiting: '⏳ ждём',
+    reset: 'Сбросить',
+    confirmRelease: 'Освободить имя «{name}»? Человек сможет снова открыть свой результат (пара не меняется).',
+    confirmSaveDrawn: 'Кто-то уже вытянул результат. Сохранение перемешает все пары заново. Продолжить?',
+    saved: 'Готово! Пары перемешаны 🎉',
+    confirmReshuffle: 'Перемешать все пары заново? Все уже вытянутые результаты сбросятся.',
+    reshuffled: 'Пары перемешаны заново 🔀',
+
+    'err.generic': 'Что-то пошло не так',
+    'err.no_admin_password': 'Задайте ADMIN_PASSWORD в настройках Vercel',
+    'err.wrong_password': 'Неверный пароль',
+    'err.min_participants': 'Нужно минимум 3 участника',
+    'err.add_names_first': 'Сначала добавьте имена',
+    'err.bad_request': 'Некорректный запрос',
+    'err.not_started': 'Жеребьёвка ещё не началась',
+    'err.restarted': 'Жеребьёвку перезапустили — обновите страницу',
+    'err.unknown_name': 'Такого имени нет в списке',
+    'err.taken': 'Это имя уже участвовало в жеребьёвке на другом устройстве',
+    'err.db_not_connected': 'База данных не подключена',
+  },
+
+  et: {
+    year: 'Uusaasta 2027',
+    footer: 'Head uut aastat! ✨',
+    'index.title': 'Salajane jõuluvana',
+    'index.lead': 'Saa teada, kellele sa sel aastal kingituse teed',
+    loading: 'Võtame jõuluehteid kapist välja…',
+    emptyTitle: 'Loosimine pole veel alanud 🎄',
+    emptyText: 'Korraldaja pole veel osalejaid lisanud. Vaata veidi hiljem uuesti!',
+    whoTitle: 'Kes sa oled?',
+    whoHint: 'Leia oma nimi nimekirjast',
+    alreadyDrawn: '🎁 juba loosinud',
+    hello: 'Tere, {name}! 👋',
+    drawHint: 'Vajuta nuppu ja saatus valib, keda sa kingitusega rõõmustad',
+    drawBtn: '🎲 Kellele ma kingituse teen?',
+    notMe: 'See pole mina — vali teine nimi',
+    resultLabel: '{name}, sa teed kingituse',
+    secret: 'Tssss… see on saladus 🤫 Ära räägi kellelegi!',
+
+    'admin.title': 'Salajane jõuluvana — korraldaja',
+    'admin.eyebrow': 'Korraldajale',
+    'admin.h1': 'Töökoda',
+    'admin.lead': 'Osalejad ja loosimise käik',
+    signIn: 'Sisselogimine',
+    signInHint: 'Sisesta korraldaja parool',
+    password: 'Parool',
+    signInBtn: 'Logi sisse',
+    participants: 'Osalejad',
+    participantsHint: 'Üks nimi rea kohta. Salvestamine segab kõik paarid uuesti ja tühistab kõik tulemused.',
+    namesPlaceholder: 'Ema\nIsa\nVanaema\nVanaisa',
+    save: '💾 Salvesta ja sega',
+    whoDrawn: 'Kes on juba loosinud',
+    whoDrawnHint: 'Siin pole näha, kes kellele kingib — nii jääb üllatus ka sinule. „Lähtesta“ vabastab nime, kui keegi vahetas telefoni.',
+    copy: '🔗 Kopeeri link perele',
+    copied: '✅ Kopeeritud',
+    linkPrompt: 'Link perele:',
+    reshuffle: '🔀 Sega uuesti',
+    signOut: 'Logi välja',
+    drawn: '✅ loosinud',
+    waiting: '⏳ ootame',
+    reset: 'Lähtesta',
+    confirmRelease: 'Vabastada nimi „{name}“? Inimene saab oma tulemuse uuesti avada (paar ei muutu).',
+    confirmSaveDrawn: 'Keegi on juba loosinud. Salvestamine segab kõik paarid uuesti. Kas jätkata?',
+    saved: 'Valmis! Paarid on segatud 🎉',
+    confirmReshuffle: 'Kas segada kõik paarid uuesti? Kõik senised tulemused tühistatakse.',
+    reshuffled: 'Paarid on uuesti segatud 🔀',
+
+    'err.generic': 'Midagi läks valesti',
+    'err.no_admin_password': 'Määra ADMIN_PASSWORD Verceli seadetes',
+    'err.wrong_password': 'Vale parool',
+    'err.min_participants': 'Vaja on vähemalt 3 osalejat',
+    'err.add_names_first': 'Lisa kõigepealt nimed',
+    'err.bad_request': 'Vigane päring',
+    'err.not_started': 'Loosimine pole veel alanud',
+    'err.restarted': 'Loosimine algas uuesti — laadi leht uuesti',
+    'err.unknown_name': 'Sellist nime pole nimekirjas',
+    'err.taken': 'Selle nimega on juba teises seadmes loositud',
+    'err.db_not_connected': 'Andmebaas pole ühendatud',
+  },
+
+  en: {
+    year: 'New Year 2027',
+    footer: 'Happy New Year! ✨',
+    'index.title': 'Secret Santa',
+    'index.lead': 'Find out who you’re giving a gift to this year',
+    loading: 'Unpacking the ornaments…',
+    emptyTitle: 'The draw hasn’t started yet 🎄',
+    emptyText: 'The organizer hasn’t added participants yet. Check back a bit later!',
+    whoTitle: 'Who are you?',
+    whoHint: 'Find your name on the list',
+    alreadyDrawn: '🎁 already drawn',
+    hello: 'Hi, {name}! 👋',
+    drawHint: 'Press the button and fate will choose who gets your gift',
+    drawBtn: '🎲 Who do I give a gift to?',
+    notMe: 'That’s not me — pick another name',
+    resultLabel: '{name}, you’re giving a gift to',
+    secret: 'Shhh… it’s a secret 🤫 Don’t tell anyone!',
+
+    'admin.title': 'Secret Santa — Organizer',
+    'admin.eyebrow': 'For the organizer',
+    'admin.h1': 'Workshop',
+    'admin.lead': 'Participants and draw progress',
+    signIn: 'Sign in',
+    signInHint: 'Enter the organizer password',
+    password: 'Password',
+    signInBtn: 'Sign in',
+    participants: 'Participants',
+    participantsHint: 'One name per line. Saving reshuffles all pairs and clears all results.',
+    namesPlaceholder: 'Mom\nDad\nGrandma\nGrandpa',
+    save: '💾 Save & shuffle',
+    whoDrawn: 'Who has drawn',
+    whoDrawnHint: 'Who gives to whom is hidden here, so the surprise stays a surprise for you too. “Reset” frees a name if someone switched phones.',
+    copy: '🔗 Copy link for the family',
+    copied: '✅ Copied',
+    linkPrompt: 'Link for the family:',
+    reshuffle: '🔀 Reshuffle',
+    signOut: 'Sign out',
+    drawn: '✅ drawn',
+    waiting: '⏳ waiting',
+    reset: 'Reset',
+    confirmRelease: 'Free the name “{name}”? They will be able to open their result again (the pair stays the same).',
+    confirmSaveDrawn: 'Someone has already drawn. Saving will reshuffle all pairs. Continue?',
+    saved: 'Done! Pairs shuffled 🎉',
+    confirmReshuffle: 'Reshuffle all pairs? All existing results will be cleared.',
+    reshuffled: 'Pairs reshuffled 🔀',
+
+    'err.generic': 'Something went wrong',
+    'err.no_admin_password': 'Set ADMIN_PASSWORD in Vercel settings',
+    'err.wrong_password': 'Wrong password',
+    'err.min_participants': 'At least 3 participants needed',
+    'err.add_names_first': 'Add names first',
+    'err.bad_request': 'Invalid request',
+    'err.not_started': 'The draw hasn’t started yet',
+    'err.restarted': 'The draw was restarted — please reload the page',
+    'err.unknown_name': 'This name is not on the list',
+    'err.taken': 'This name has already drawn on another device',
+    'err.db_not_connected': 'Database not connected',
+  },
+};
+
+const LANGS = [['ru', 'RU'], ['et', 'ET'], ['en', 'EN']];
+const LANG_KEY = 'secret-santa:lang';
+let lang = 'ru';
+try {
+  const saved = localStorage.getItem(LANG_KEY);
+  if (I18N[saved]) lang = saved;
+} catch {}
+// ?lang=et in the link wins and is remembered
+const fromUrl = new URLSearchParams(location.search).get('lang');
+if (I18N[fromUrl]) {
+  lang = fromUrl;
+  try { localStorage.setItem(LANG_KEY, lang); } catch {}
+}
+
+function t(key, vars = {}) {
+  const s = I18N[lang][key] ?? I18N.ru[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+}
+
+/** Text for an API error: translated by its code, or a generic message. */
+function errText(e) {
+  return e && e.code && I18N[lang]['err.' + e.code] ? t('err.' + e.code) : t('err.generic');
+}
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  if (document.body.dataset.title) document.title = t(document.body.dataset.title);
+  document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+}
+
+function setLang(l) {
+  if (!I18N[l] || l === lang) return;
+  lang = l;
+  try { localStorage.setItem(LANG_KEY, l); } catch {}
+  applyI18n();
+  window.dispatchEvent(new Event('langchange'));
+}
+
+document.querySelectorAll('.lang').forEach((box) => {
+  for (const [code, label] of LANGS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.lang = code;
+    b.textContent = label;
+    b.onclick = () => setLang(code);
+    box.appendChild(b);
+  }
+});
+applyI18n();
