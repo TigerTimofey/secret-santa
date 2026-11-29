@@ -24,6 +24,20 @@
       <p class="lead" data-i18n="index.lead"></p>
     </header>
 
+    <!-- countdown to New Year -->
+    <section class="countdown" id="countdown" aria-live="off">
+      <p class="cd-title" data-i18n="countdownTitle"></p>
+      <div class="cd-grid">
+        <div class="cd-cell"><span class="cd-num" id="cd-d">0</span><span class="cd-label" data-i18n="cdDays"></span></div>
+        <div class="cd-cell"><span class="cd-num" id="cd-h">00</span><span class="cd-label" data-i18n="cdHours"></span></div>
+        <div class="cd-cell"><span class="cd-num" id="cd-m">00</span><span class="cd-label" data-i18n="cdMinutes"></span></div>
+        <div class="cd-cell"><span class="cd-num" id="cd-s">00</span><span class="cd-label" data-i18n="cdSeconds"></span></div>
+      </div>
+    </section>
+    <section class="countdown" id="happy" hidden>
+      <p class="cd-happy" data-i18n="happyNY"></p>
+    </section>
+
     <!-- loading -->
     <section class="card center" id="s-loading"><p class="hint" style="margin:0" data-i18n="loading"></p></section>
 
@@ -69,6 +83,16 @@
       <p class="result-label" id="result-label"></p>
       <div class="receiver" id="receiver"></div>
       <p class="secret" data-i18n="secret"></p>
+      <div class="idea-box">
+        <button class="btn ghost" id="idea-btn" data-i18n="ideaBtn"></button>
+        <div class="idea" id="idea" hidden></div>
+      </div>
+    </section>
+
+    <!-- draw progress -->
+    <section class="card progress" id="progress" hidden>
+      <div class="progress-head"><span id="progress-text"></span><span class="pct" id="progress-pct"></span></div>
+      <div class="bar"><span id="progress-bar"></span></div>
     </section>
 
     <footer data-i18n="footer"></footer>
@@ -109,6 +133,7 @@
       try { state = await api('/api/state'); }
       catch (e) { show('s-empty'); $('empty-text').textContent = errText(e); return; }
       if (!state.ready) return show('s-empty');
+      renderProgress();
 
       // the draw was restarted — the old result is no longer valid
       if (me.gameId && me.gameId !== state.id) { me = { token: me.token }; save(); }
@@ -122,6 +147,7 @@
     function renderNames() {
       const box = $('names');
       box.replaceChildren();
+      renderProgress();
       for (const { name, drawn } of state.names) {
         const b = document.createElement('button');
         b.className = 'name-btn';
@@ -163,6 +189,9 @@
         const [data] = await Promise.all([api('/api/draw', { name: picked, token: deviceToken(), gameId: state.id }), wait]);
         me = { token: me.token, name: picked, receiver: data.receiver, gameId: data.gameId };
         save();
+        const mine = state.names.find((n) => n.name === picked);
+        if (mine) mine.drawn = true;
+        renderProgress();
         gift.classList.remove('shake');
         gift.classList.add('open');
         await new Promise((r) => setTimeout(r, 700));
@@ -221,8 +250,56 @@
       }
     }
 
+    // ---- draw progress ----
+    function renderProgress() {
+      if (!state || !state.ready) return;
+      const total = state.names.length;
+      const n = state.names.filter((x) => x.drawn).length;
+      $('progress').hidden = false;
+      $('progress-text').textContent = n === total ? t('allDrawn') : t('progress', { n, total });
+      $('progress-pct').textContent = Math.round((n / total) * 100) + '%';
+      requestAnimationFrame(() => ($('progress-bar').style.width = (n / total) * 100 + '%'));
+    }
+
+    // ---- countdown ----
+    const pad = (x) => String(x).padStart(2, '0');
+    function setNum(id, v) {
+      const el = $(id);
+      if (el.textContent === v) return;
+      el.textContent = v;
+      el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    }
+    function tickCountdown() {
+      const diff = new Date(NY_YEAR, 0, 1) - new Date();
+      if (diff <= 0) { $('countdown').hidden = true; $('happy').hidden = false; return; }
+      const sec = Math.floor(diff / 1000);
+      setNum('cd-d', String(Math.floor(sec / 86400)));
+      setNum('cd-h', pad(Math.floor(sec / 3600) % 24));
+      setNum('cd-m', pad(Math.floor(sec / 60) % 60));
+      setNum('cd-s', pad(sec % 60));
+    }
+    tickCountdown();
+    setInterval(tickCountdown, 1000);
+
+    // ---- gift ideas ----
+    let ideaIdx = -1;
+    function showIdea() {
+      const ideas = t('ideas');
+      let i;
+      do i = Math.floor(Math.random() * ideas.length); while (ideas.length > 1 && i === ideaIdx);
+      ideaIdx = i;
+      const el = $('idea');
+      el.hidden = false;
+      el.textContent = '🎁 ' + ideas[i];
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      $('idea-btn').textContent = t('ideaMore');
+    }
+    $('idea-btn').onclick = showIdea;
+
     // re-render dynamic text when the language changes
     addEventListener('langchange', () => {
+      renderProgress();
+      if (ideaIdx >= 0) { $('idea').textContent = '🎁 ' + t('ideas')[ideaIdx]; $('idea-btn').textContent = t('ideaMore'); }
       if (screen === 's-names') renderNames();
       if (screen === 's-draw' && picked) $('hello').textContent = t('hello', { name: picked });
       if (screen === 's-result' && resultName) $('result-label').textContent = t('resultLabel', { name: resultName });

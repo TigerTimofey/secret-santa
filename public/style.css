@@ -105,6 +105,7 @@ h1 {
 .name-btn {
   font: inherit; font-weight: 700; font-size: 16px; color: var(--ice);
   padding: 14px 12px; border-radius: 14px; cursor: pointer; text-align: center;
+  min-height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
   border: 1px solid rgba(255,255,255,0.14);
   transition: border-color .15s, background .15s;
@@ -222,4 +223,113 @@ textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
 
 @media (prefers-reduced-motion: reduce) {
   .bulb, .gift.shake { animation: none; }
+}
+
+/* ---------- countdown ---------- */
+.countdown { margin: 0 0 18px; text-align: center; }
+.cd-title { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+.cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cd-cell {
+  position: relative; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 14px 4px 10px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.cd-cell::before { /* snow cap */
+  content: ''; position: absolute; top: -6px; left: 10%; right: 10%; height: 12px;
+  background: #f4f8ff; border-radius: 0 0 50% 50% / 0 0 100% 100%; opacity: 0.9;
+}
+.cd-num {
+  display: block; font-size: clamp(26px, 7.5vw, 42px); font-weight: 800; line-height: 1;
+  color: var(--gold); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px rgba(243, 201, 105, 0.35);
+}
+.cd-num.tick { animation: tick .35s ease-out; }
+@keyframes tick { from { transform: translateY(-5px); opacity: .6; } to { transform: none; opacity: 1; } }
+.cd-label { display: block; margin-top: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cd-happy { font-size: clamp(24px, 6vw, 34px); font-weight: 800; color: var(--gold); margin: 6px 0 0; }
+
+/* ---------- progress ---------- */
+.progress { margin-top: 18px; padding: 16px 20px; }
+.progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+.progress-head .pct { color: var(--gold); font-variant-numeric: tabular-nums; }
+.bar { height: 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.bar span {
+  display: block; height: 100%; width: 0; border-radius: 99px;
+  background: repeating-linear-gradient(-45deg, #e0485a 0 10px, #fff3f3 10px 20px);
+  background-size: 28px 28px; animation: candy 1.2s linear infinite;
+  transition: width 1s cubic-bezier(.3,1,.4,1);
+}
+@keyframes candy { to { background-position: 28px 0; } }
+
+/* ---------- gift ideas ---------- */
+.idea-box { margin-top: 18px; }
+.idea {
+  margin-top: 12px; padding: 16px; border-radius: 14px; font-weight: 700; font-size: 17px;
+  border: 1px dashed var(--line); background: rgba(243, 201, 105, 0.07);
+}
+.idea.pop { animation: pop .45s cubic-bezier(.3,1.8,.5,1); }
+
+/* ---------- scenery ---------- */
+.moon {
+  position: fixed; top: 170px; left: 9%; width: 74px; height: 74px; border-radius: 50%; z-index: 0;
+  background: radial-gradient(circle at 35% 35%, #fffaf0, #f1e3b4 60%, #d9c58c);
+  box-shadow: 0 0 40px 10px rgba(255, 240, 200, 0.25), 0 0 120px 40px rgba(255, 240, 200, 0.08);
+  pointer-events: none;
+}
+.moon::before, .moon::after { content: ''; position: absolute; border-radius: 50%; background: rgba(180, 160, 110, 0.25); }
+.moon::before { width: 14px; height: 14px; top: 20px; left: 38px; }
+.moon::after { width: 9px; height: 9px; top: 44px; left: 22px; }
+
+.shooting-star {
+  position: fixed; top: 0; left: 0; width: 120px; height: 2px; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0), #fff);
+  border-radius: 2px; opacity: 0;
+  animation: shoot 1.1s ease-out forwards;
+}
+@keyframes shoot {
+  0% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(25deg); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) + 360px), calc(var(--y) + 170px)) rotate(25deg); }
+}
+
+.landscape { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 150px; z-index: 0; pointer-events: none; }
+
+.bauble { position: fixed; top: 0; z-index: 1; transform-origin: top center; animation: swing 4s ease-in-out infinite; pointer-events: none; }
+.bauble::before { content: ''; display: block; width: 2px; height: var(--len); margin: 0 auto; background: rgba(243, 201, 105, 0.5); }
+.bauble i {
+  display: block; width: var(--size); height: var(--size); border-radius: 50%; position: relative;
+  background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.85), var(--c) 28%, var(--c2) 100%);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+}
+.bauble i::before { /* cap */
+  content: ''; position: absolute; top: -6px; left: 50%; width: 12px; height: 8px; transform: translateX(-50%);
+  background: linear-gradient(90deg, var(--gold-deep), #ffe39b, var(--gold-deep)); border-radius: 2px;
+}
+@keyframes swing { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
+
+/* ---------- responsive ---------- */
+main { padding-bottom: 150px; }
+@media (max-width: 1000px) { .bauble { display: none; } .moon { top: 92px; left: 6%; } }
+@media (max-width: 640px) {
+  main { padding-top: 84px; }
+  .moon { width: 46px; height: 46px; top: 70px; left: 16px; opacity: .8; }
+  .moon::before { width: 9px; height: 9px; top: 12px; left: 24px; }
+  .moon::after { width: 6px; height: 6px; top: 27px; left: 13px; }
+  .lang { top: 34px; }
+  .landscape { height: 100px; }
+}
+@media (max-width: 480px) {
+  .card { padding: 22px 16px; border-radius: 18px; }
+  .cd-grid { gap: 6px; }
+  .cd-cell { border-radius: 12px; padding: 12px 2px 8px; }
+  .cd-label { font-size: 9px; letter-spacing: 0.04em; }
+  .names { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .name-btn { padding: 13px 8px; font-size: 15px; }
+  .progress { padding: 14px 16px; }
+  .progress-head { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bauble, .bar span, .shooting-star { animation: none; }
 }

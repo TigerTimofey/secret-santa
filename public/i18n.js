@@ -1,7 +1,15 @@
 // Translations: ru (default), et, en.
 const I18N = {
   ru: {
-    year: 'Новый год 2027',
+    countdownTitle: 'До Нового года осталось',
+    cdDays: 'дней', cdHours: 'часов', cdMinutes: 'минут', cdSeconds: 'секунд',
+    happyNY: '🎆 С Новым годом! 🎆',
+    progress: 'Уже вытянули: {n} из {total}',
+    allDrawn: 'Все вытянули! Осталось купить подарки 🎉',
+    ideaBtn: '💡 Не знаешь, что подарить?',
+    ideaMore: '🎲 Другая идея',
+    ideas: ['Тёплый плед и какао', 'Набор ароматных свечей', 'Настольная игра для всей семьи', 'Книга, которую ты сам(а) любишь', 'Фотокнига или рамка с общим фото', 'Уютные носки с новогодним узором', 'Хороший чай или кофе в красивой упаковке', 'Сертификат на мастер-класс', 'Домашнее печенье в жестяной банке', 'Комнатное растение в красивом горшке', 'Пазл на 1000 деталей', 'Термокружка для зимних прогулок'],
+    year: 'Новый год {y}',
     footer: 'С наступающим! ✨',
     'index.title': 'Тайный Санта',
     'index.lead': 'Узнай, кому ты даришь подарок в этом году',
@@ -60,7 +68,15 @@ const I18N = {
   },
 
   et: {
-    year: 'Uusaasta 2027',
+    countdownTitle: 'Uue aastani on jäänud',
+    cdDays: 'päeva', cdHours: 'tundi', cdMinutes: 'minutit', cdSeconds: 'sekundit',
+    happyNY: '🎆 Head uut aastat! 🎆',
+    progress: 'Juba loosinud: {n} / {total}',
+    allDrawn: 'Kõik on loosinud! Jääb vaid kingid osta 🎉',
+    ideaBtn: '💡 Ei tea, mida kinkida?',
+    ideaMore: '🎲 Uus idee',
+    ideas: ['Soe pleed ja kakao', 'Lõhnaküünalde komplekt', 'Lauamäng kogu perele', 'Raamat, mis sulle endale meeldib', 'Fotoraamat või raam ühise pildiga', 'Mõnusad jõulumustriga sokid', 'Hea tee või kohv ilusas pakendis', 'Kinkekaart töötuppa', 'Kodused küpsised plekkpurgis', 'Toalill ilusas potis', '1000-tükiline pusle', 'Termostass talvisteks jalutuskäikudeks'],
+    year: 'Uusaasta {y}',
     footer: 'Head uut aastat! ✨',
     'index.title': 'Salajane jõuluvana',
     'index.lead': 'Saa teada, kellele sa sel aastal kingituse teed',
@@ -119,7 +135,15 @@ const I18N = {
   },
 
   en: {
-    year: 'New Year 2027',
+    countdownTitle: 'Time left until New Year',
+    cdDays: 'days', cdHours: 'hours', cdMinutes: 'minutes', cdSeconds: 'seconds',
+    happyNY: '🎆 Happy New Year! 🎆',
+    progress: 'Already drawn: {n} of {total}',
+    allDrawn: 'Everyone has drawn! Time to buy the gifts 🎉',
+    ideaBtn: '💡 Not sure what to give?',
+    ideaMore: '🎲 Another idea',
+    ideas: ['A warm blanket and cocoa', 'A set of scented candles', 'A board game for the whole family', 'A book you love yourself', 'A photo book or a framed family photo', 'Cozy socks with a festive pattern', 'Good tea or coffee in a nice box', 'A voucher for a workshop', 'Homemade cookies in a tin', 'A houseplant in a pretty pot', 'A 1000-piece puzzle', 'A travel mug for winter walks'],
+    year: 'New Year {y}',
     footer: 'Happy New Year! ✨',
     'index.title': 'Secret Santa',
     'index.lead': 'Find out who you’re giving a gift to this year',
@@ -178,6 +202,10 @@ const I18N = {
   },
 };
 
+// The New Year we count down to; during Jan 1–7 it is the one just celebrated.
+const NOW = new Date();
+const NY_YEAR = NOW.getMonth() === 0 && NOW.getDate() <= 7 ? NOW.getFullYear() : NOW.getFullYear() + 1;
+
 const LANGS = [['ru', 'RU'], ['et', 'ET'], ['en', 'EN']];
 const LANG_KEY = 'secret-santa:lang';
 let lang = 'ru';
@@ -194,7 +222,9 @@ if (I18N[fromUrl]) {
 
 function t(key, vars = {}) {
   const s = I18N[lang][key] ?? I18N.ru[key] ?? key;
-  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  if (typeof s !== 'string') return s;
+  const all = { y: NY_YEAR, ...vars };
+  return s.replace(/\{(\w+)\}/g, (_, k) => all[k] ?? '');
 }
 
 /** Text for an API error: translated by its code, or a generic message. */
